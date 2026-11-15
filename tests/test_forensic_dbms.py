@@ -887,3 +887,72 @@ def test_match_results_evidence_id_enforcement_against_matching_run(isolated_db_
     with pytest.raises(IntegrityError):
         isolated_db_session.commit()
     isolated_db_session.rollback()
+
+
+def test_forensic_schema_self_healing_on_existing_database(tmp_path):
+    """
+    Regression Test: Verify that an existing database missing forensic tables
+    is non-destructively healed by init_db(), preserving existing catalogue records
+    and enabling list_investigations without OperationalError or DetachedInstanceError.
+    """
+    test_db = tmp_path / "legacy_schema.db"
+    test_engine = create_engine(f"sqlite:///{test_db}")
+
+    # Create only catalogue tables
+    catalogue_tables = [Tyre.__table__, TreadPattern.__table__, TyreSize.__table__, Vehicle.__table__, Fitment.__table__, TreadFeatures.__table__]
+    Base.metadata.create_all(test_engine, tables=catalogue_tables)
+
+    TestSession = sessionmaker(bind=test_engine)
+    with TestSession() as sess:
+        tyre = Tyre(manufacturer="TestBrand", model="TestModel", pattern_name="PatternX", category="Touring", construction="Radial")
+        sess.add(tyre)
+        sess.commit()
+
+    # Reconcile schema via init_db
+    init_db(test_engine)
+
+    with TestSession() as sess:
+        # Verify catalogue preserved
+        assert sess.query(Tyre).count() == 1
+        # Verify forensic tables accessible
+        assert sess.query(Investigation).count() == 0
+        inv, _ = get_or_create_investigation(sess, case_number="CASE-REGR-001", title="Regression Test Case")
+        sess.commit()
+
+        # Verify list_investigations eagerly loads evidence_images without detachment errors
+        invs = list_investigations(sess)
+        assert len(invs) == 1
+
+    # Verify accessing relationship outside closed session does not raise DetachedInstanceError
+    assert len(invs[0].evidence_images) == 0
+
+
+def test_forensic_matcher_invalid_inputs():
+    """
+    Regression Test: Verify ForensicMatcher handles degenerate, invalid, or missing
+    inputs with graceful error reporting rather than uncaught exceptions.
+    """
+    matcher = ForensicMatcher()
+
+    # Degenerate tiny image
+    tiny_img = np.zeros((10, 10, 3), dtype=np.uint8)
+    res_tiny = matcher.process_impression(tiny_img)
+    assert res_tiny.success is False
+    assert "too small" in res_tiny.error_message.lower()
+
+    # Non-existent file
+    res_missing = matcher.process_impression("non_existent_file_sample.jpg")
+    assert res_missing.success is False
+    assert "could not read image" in res_missing.error_message.lower()
+
+
+def test_forensic_view_apptest_rendering():
+    """
+    Regression Test: Verify Streamlit forensic workstation renders cleanly
+    with zero uncaught exceptions in Streamlit AppTest.
+    """
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(BASE_DIR / "app" / "main.py"))
+    at.session_state["nav_selection"] = "forensic"
+    at.run()
+    assert len(at.exception) == 0, f"Forensic page threw exceptions: {[e.value for e in at.exception]}"

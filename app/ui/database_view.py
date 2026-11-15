@@ -2,11 +2,20 @@
 TreadVision: Module 3 — Tyre Tread Database & Technical Reference Catalogue
 """
 from pathlib import Path
+import io
 import streamlit as st
 import pandas as pd
 from app.database.connection import get_db_session
-from app.database.models import Tyre, Vehicle, Fitment, TreadPattern
-from app.database.importer import import_tyres_from_csv
+from app.database.models import Tyre, Vehicle, Fitment, TreadPattern, WearDatasetRecord
+from app.database.importer import (
+    import_tyres_from_csv,
+    detect_csv_format,
+    import_wear_dataset_from_csv,
+    get_wear_dataset_summary,
+    export_rejected_rows_csv,
+    generate_sample_csv_template
+)
+from app.ml.train import ModelTrainer
 from app.ui.components import render_header
 
 
@@ -184,33 +193,249 @@ def render_database():
                     else:
                         st.markdown("<div style='font-size:0.82rem; color:#B4B5BC;'>No direct tyre fitments mapped in current database slice.</div>", unsafe_allow_html=True)
 
-        # TAB 3: CSV Batch Importer
+        # TAB 3: CSV Batch Dataset & Catalogue Importer
         with tab_import:
             st.markdown("""
-            <div style="font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: #F2F2F4; font-weight: 700; margin-bottom: 8px;">
-                IMPORT TYRE RECORDS (CSV)
+            <div style="font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: #F2F2F4; font-weight: 700; margin-bottom: 6px;">
+                CSV DATASET & CATALOGUE IMPORT WORKSTATION
             </div>
-            <div style="font-size: 0.85rem; color: #B4B5BC; margin-bottom: 12px; line-height: 1.5;">
-                Extend the database with verified tyre catalogs. The CSV must contain standard schema columns:<br>
-                <code class="tv-mono">manufacturer, model, pattern_name, category, construction, description, image_path, pattern_type, sizes</code>
+            <div style="font-size: 0.84rem; color: #B4B5BC; margin-bottom: 16px; line-height: 1.5;">
+                Expand the TreadVision tyre wear classification dataset or reference catalogue via CSV.
+                The system automatically detects whether your file contains <strong>image paths + labels (Format A)</strong>,
+                <strong>pre-extracted 31-D feature vectors (Format B)</strong>, or <strong>tyre catalogue records (Format C)</strong>.
             </div>
             """, unsafe_allow_html=True)
 
-            uploaded_csv = st.file_uploader("Select CSV catalogue file:", type=["csv"])
-            if uploaded_csv is not None:
-                temp_csv = Path("data") / "temp_import.csv"
-                with open(temp_csv, "wb") as f:
-                    f.write(uploaded_csv.getbuffer())
+            # 1. Dataset Status Metrics
+            summary = get_wear_dataset_summary(session)
+            col_m1, col_m2, col_m3, col_m4, col_m5 = st.columns(5)
+            with col_m1:
+                st.metric("Total Wear Records", summary["total_records"])
+            with col_m2:
+                st.metric("Good Tyres", summary["class_distribution"].get("Good", 0))
+            with col_m3:
+                st.metric("Moderate Tyres", summary["class_distribution"].get("Moderate", 0))
+            with col_m4:
+                st.metric("Worn Tyres", summary["class_distribution"].get("Worn", 0))
+            with col_m5:
+                st.metric("Physical Groups", summary["unique_physical_tyres"])
 
-                import_res = import_tyres_from_csv(str(temp_csv))
-                if import_res["success"]:
-                    st.success(import_res["message"])
-                    if import_res["errors"]:
-                        with st.expander("Import Warnings", expanded=True):
-                            for err in import_res["errors"]:
-                                st.warning(err)
+            # 2. Template Downloads Center
+            with st.expander("CSV FORMAT SPECIFICATIONS & DOWNLOADABLE TEMPLATES", expanded=False):
+                st.markdown("""
+                Select a template below to download RFC 4180-compliant CSV files pre-configured for TreadVision ingestion:
+                - <strong>Format A (Image-based Wear Dataset)</strong>: Requires <code>image_path</code> and <code>label</code> (Good/Moderate/Worn). Optional: <code>physical_tyre_id</code>, <code>pattern_name</code>. Images are processed via the 10-stage classical DIP pipeline to extract 31-D features.
+                - <strong>Format B (Pre-extracted 31-D Features)</strong>: Requires 31 feature columns (5 Edge, 6 Texture, 14 Shape/Moments, 6 Physical Wear) and <code>label</code>. Bypasses image rendering for instant ingestion.
+                - <strong>Format C (Tyre Catalogue)</strong>: Requires <code>manufacturer</code>, <code>model</code>, <code>pattern_name</code>, <code>category</code>, <code>construction</code>, <code>sizes</code>.
+                """, unsafe_allow_html=True)
+
+                t_col1, t_col2, t_col3 = st.columns(3)
+                with t_col1:
+                    tmpl_img = generate_sample_csv_template("wear_images")
+                    st.download_button(
+                        "Download Format A (Images)",
+                        data=tmpl_img,
+                        file_name="treadvision_template_wear_images.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+                with t_col2:
+                    tmpl_feat = generate_sample_csv_template("wear_features")
+                    st.download_button(
+                        "Download Format B (31-D Features)",
+                        data=tmpl_feat,
+                        file_name="treadvision_template_wear_features_31d.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+                with t_col3:
+                    tmpl_cat = generate_sample_csv_template("tyre_catalogue")
+                    st.download_button(
+                        "Download Format C (Catalogue)",
+                        data=tmpl_cat,
+                        file_name="treadvision_template_tyre_catalogue.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+
+            st.markdown("<hr style='border: none; border-top: 1px solid #282A34; margin: 16px 0 20px 0;'>", unsafe_allow_html=True)
+
+            # 3. CSV File Upload and Live Schema Detection
+            uploaded_file = st.file_uploader(
+                "Upload Dataset or Catalogue CSV File:",
+                type=["csv"],
+                key="db_csv_uploader"
+            )
+
+            if uploaded_file is not None:
+                # Read into buffer for preview and format detection
+                content_bytes = uploaded_file.getvalue()
+                csv_io = io.BytesIO(content_bytes)
+
+                det = detect_csv_format(csv_io)
+                csv_io.seek(0)
+
+                # Format Detection Status Banner
+                badge_color = "#38B000" if det["confidence"] >= 0.9 else "#E0A800" if det["confidence"] > 0 else "#D8125B"
+                st.markdown(f"""
+                <div style="background: #23252E; border: 1px solid #41434E; border-left: 4px solid {badge_color}; border-radius: 4px; padding: 12px 16px; margin: 12px 0 16px 0;">
+                    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 700; color: {badge_color}; letter-spacing: 0.08em; text-transform: uppercase;">
+                        DETECTED FORMAT: {det['format_name']}
+                    </div>
+                    <div style="font-size: 0.82rem; color: #F2F2F4; margin-top: 4px;">
+                        {det['message']}
+                    </div>
+                    <div style="font-size: 0.76rem; color: #B4B5BC; margin-top: 4px;">
+                        Rows detected: <span style="color:#FFF; font-weight:600;">{det['row_count']}</span> &nbsp;|&nbsp;
+                        Confidence: <span style="color:#FFF; font-weight:600;">{det['confidence'] * 100:.0f}%</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                # Preview Dataframe
+                if not det["preview_df"].empty:
+                    st.markdown("<div style='font-size:0.76rem; font-weight:600; color:#B4B5BC; margin-bottom:4px;'>PREVIEW (FIRST 5 ROWS):</div>", unsafe_allow_html=True)
+                    st.dataframe(det["preview_df"], use_container_width=True, hide_index=True)
+
+                if det["missing_required"]:
+                    with st.expander("Missing Required Columns for Known Formats", expanded=True):
+                        for m in det["missing_required"]:
+                            st.warning(m)
+
+                # Action Button: Execute Import
+                if det["format_type"] in ("wear_images", "wear_features", "tyre_catalogue"):
+                    if st.button("EXECUTE DATASET IMPORT", type="primary", use_container_width=True):
+                        csv_io.seek(0)
+                        progress_bar = st.progress(0.0)
+                        status_text = st.empty()
+
+                        def update_progress(curr, total):
+                            pct = min(1.0, max(0.0, float(curr) / float(total)))
+                            progress_bar.progress(pct)
+                            status_text.text(f"Processing row {curr} of {total}...")
+
+                        # Route to appropriate importer
+                        if det["format_type"] in ("wear_images", "wear_features"):
+                            res = import_wear_dataset_from_csv(
+                                csv_input=csv_io,
+                                format_type=det["format_type"],
+                                session=session,
+                                progress_callback=update_progress
+                            )
+                        else:
+                            # Tyre Catalogue format
+                            temp_csv = Path("data") / "temp_catalogue_import.csv"
+                            with open(temp_csv, "wb") as f:
+                                f.write(content_bytes)
+                            res = import_tyres_from_csv(str(temp_csv))
+                            res["format_detected"] = "tyre_catalogue"
+                            res["skipped_duplicates"] = 0
+                            res["rejected_count"] = len(res.get("errors", []))
+                            res["rejected_rows"] = [{"row_number": i + 2, "sample_id": "cat_row", "reason": e} for i, e in enumerate(res.get("errors", []))]
+                            res["total_dataset_records"] = session.query(Tyre).count()
+
+                        progress_bar.progress(1.0)
+                        status_text.empty()
+
+                        # Result Reporting
+                        if res.get("success"):
+                            st.success(res["message"])
+                            r_c1, r_c2, r_c3, r_c4 = st.columns(4)
+                            with r_c1:
+                                st.metric("Imported Rows", res.get("imported_count", 0))
+                            with r_c2:
+                                st.metric("Skipped Duplicates", res.get("skipped_duplicates", 0))
+                            with r_c3:
+                                st.metric("Rejected Rows", res.get("rejected_count", 0))
+                            with r_c4:
+                                st.metric("Total Records", res.get("total_dataset_records", 0))
+
+                            if res.get("class_distribution"):
+                                st.markdown("<div style='font-size:0.78rem; font-weight:700; color:#F2F2F4; margin-top:14px; margin-bottom:6px;'>POST-IMPORT CLASS DISTRIBUTION:</div>", unsafe_allow_html=True)
+                                dist_df = pd.DataFrame([
+                                    {"Wear Class": k, "Sample Count": v}
+                                    for k, v in res["class_distribution"].items()
+                                ])
+                                st.dataframe(dist_df, use_container_width=True, hide_index=True)
+
+                            # Download Error Report if rejections occurred
+                            if res.get("rejected_rows"):
+                                with st.expander(f"Rejected Rows ({len(res['rejected_rows'])})", expanded=True):
+                                    err_csv = export_rejected_rows_csv(res["rejected_rows"])
+                                    st.download_button(
+                                        "Download Rejection Error Report (CSV)",
+                                        data=err_csv,
+                                        file_name="treadvision_import_errors.csv",
+                                        mime="text/csv"
+                                    )
+                                    for rej in res["rejected_rows"][:10]:
+                                        st.warning(f"Line {rej.get('row_number')}: {rej.get('reason')}")
+                        else:
+                            st.error(res.get("message", "Import failed."))
+                            if res.get("rejected_rows"):
+                                err_csv = export_rejected_rows_csv(res["rejected_rows"])
+                                st.download_button(
+                                    "Download Rejection Error Report (CSV)",
+                                    data=err_csv,
+                                    file_name="treadvision_import_errors.csv",
+                                    mime="text/csv"
+                                )
+
+            # 4. Controlled Model Retraining & Staged Evaluation
+            st.markdown("<br><hr style='border: none; border-top: 1px solid #282A34; margin: 16px 0 20px 0;'>", unsafe_allow_html=True)
+            st.markdown("""
+            <div style="font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: #F2F2F4; font-weight: 700; margin-bottom: 6px;">
+                CONTROLLED MODEL RETRAINING & STAGED EVALUATION (OPTIONAL)
+            </div>
+            <div style="font-size: 0.84rem; color: #B4B5BC; margin-bottom: 12px; line-height: 1.5;">
+                Incorporate newly imported wear records into a candidate model training run.
+                The existing production model (<code class="tv-mono">models/wear_classifier_rf.joblib</code>) remains strictly preserved.
+                Candidate models are saved to <code class="tv-mono">models/candidate_wear_classifier_rf.joblib</code> and evaluated
+                using group-aware StratifiedGroupKFold validation to prevent tread pattern leakage.
+            </div>
+            """, unsafe_allow_html=True)
+
+            cand_col1, cand_col2 = st.columns([1, 2], gap="large")
+            with cand_col1:
+                st.markdown("""
+                <div style="background: #23252E; border: 1px solid #41434E; border-radius: 4px; padding: 14px; font-size: 0.8rem;">
+                    <div style="font-family: 'IBM Plex Mono', monospace; color: #D8125B; font-weight: 700; margin-bottom: 6px;">PRODUCTION MODEL</div>
+                    <div>Algorithm: <strong>Random Forest (150 Trees)</strong></div>
+                    <div>Baseline Accuracy: <strong>100.0%</strong> (9/9 holdout)</div>
+                    <div>Inner Group CV: <strong>96.30%</strong></div>
+                    <div>Baseline Samples: <strong>36</strong> (12 physical tyres)</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                if st.button("EVALUATE CANDIDATE MODEL", key="btn_train_candidate", use_container_width=True):
+                    with st.spinner("Training candidate model across expanded dataset..."):
+                        trainer = ModelTrainer()
+                        cand_res = trainer.train_candidate_model("rf")
+                        if cand_res.get("success"):
+                            st.session_state["candidate_metrics"] = cand_res
+                            st.success("Candidate model trained and staged successfully!")
+                        else:
+                            st.error(cand_res.get("message", "Training failed."))
+
+            with cand_col2:
+                if "candidate_metrics" in st.session_state:
+                    cm = st.session_state["candidate_metrics"]
+                    st.markdown("""
+                    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 700; color: #38B000; margin-bottom: 6px;">
+                        CANDIDATE MODEL EVALUATION SUMMARY
+                    </div>
+                    """, unsafe_allow_html=True)
+                    st.json({
+                        "Total Combined Samples": cm.get("total_samples"),
+                        "Candidate Test Accuracy": f"{cm.get('candidate_test_accuracy') * 100:.2f}%",
+                        "Baseline Test Accuracy": f"{(cm.get('baseline_accuracy') or 1.0) * 100:.2f}%",
+                        "Accuracy Delta": f"{cm.get('accuracy_delta') * 100:+.2f}%",
+                        "Candidate Mean Group CV": f"{(cm.get('candidate_cv_mean') or 0.0) * 100:.2f}%",
+                        "Artifact Status": cm.get("status")
+                    })
+                    st.caption(cm.get("generalization_note"))
                 else:
-                    st.error(import_res["message"])
+                    st.info("Click 'EVALUATE CANDIDATE MODEL' to benchmark performance on the current dataset without affecting production inference.")
 
     finally:
         session.close()

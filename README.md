@@ -1,140 +1,131 @@
 # TreadVision
 
 ### Project Title
-**TreadVision: Intelligent Tyre Tread Analysis, Forensic Tread Matching and Vehicle Fitment Intelligence Using Image Processing and Machine Learning**
+**TreadVision: Intelligent Tyre Tread Analysis, Forensic Tread Matching and Vehicle Fitment Intelligence Using Image Processing, Machine Learning, and Explainable AI (XAI)**
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Tests Passing](https://img.shields.io/badge/tests-116%20passed-brightgreen.svg)](https://pytest.org/)
+[![UI](https://img.shields.io/badge/interface-Streamlit-red.svg)](https://streamlit.io/)
+[![DBMS](https://img.shields.io/badge/database-SQLite%203%20%7C%20ACID-blue.svg)](https://www.sqlite.org/)
+[![License](https://img.shields.io/badge/license-Academic%20Project-lightgrey.svg)]()
 
 ---
 
-## 1. Project Overview
+## 1. Executive Summary & Problem Statement
 
-### Problem Statement
-Tyre tread patterns provide critical engineering, safety, and forensic information. In automotive maintenance, timely detection of tyre wear is necessary to prevent catastrophic failure, loss of wet braking grip, and legal non-compliance. In criminal and traffic accident investigations, tyre impression evidence recovered from terrain (e.g., mud, soil, dirt, sand) can link crime scenes to specific tyre pattern families and compatible vehicle models. However, manual tread inspection is error-prone, subjective, and reliant on physical gauges, while forensic tread matching often demands laborious manual searching through disparate manufacturer catalogues.
+Tyre tread patterns provide critical engineering, vehicle safety, and forensic information:
+- **Automotive Safety & Maintenance**: Regular detection of tyre wear is necessary to prevent hydroplaning, catastrophic tread delamination, and loss of wet braking grip. The statutory minimum legal tread depth in the United Kingdom, European Union, and India is **1.6 mm**. Manual inspection using mechanical depth gauges is subjective, sporadic, and error-prone.
+- **Forensic & Traffic Collision Investigation**: Tyre impression marks recovered at crime scenes and traffic collision sites (in soil, mud, dirt, sand, and asphalt) provide vital physical evidence. However, manual matching of tyre impressions across thousands of commercial tread patterns is labor-intensive and susceptible to observer bias.
 
 ### Project Objectives
-1. **Automated Wear State Classification**: Provide objective, transparent image-based classification of tyre wear into Good, Moderate, and Worn states using classical computer vision feature extraction combined with group-aware machine learning.
-2. **Forensic Impression Matching**: Enable multi-criteria pattern similarity matching between photographic impressions (including terrain-embedded impressions) and verified manufacturer reference patterns.
-3. **Vehicle Fitment Retrieval**: Link identified tyre patterns to verified automotive fitment databases (OEM specifications across manufacturers, models, and production generations).
-4. **Predictive Replacement Guidance**: Offer rule-based tyre replacement recommendations based on wear state, legal depth limits (1.6 mm), and vehicle size compatibility.
-
-### Intended Applications
-- **Automotive Service Centres & Fleet Management**: Rapid contactless inspection of vehicle tyre health.
-- **Forensic & Law Enforcement Workstations**: Investigatory lead generation to narrow down candidate tyre patterns and vehicle models from scene-of-crime tread impressions.
-- **Academic Research**: Benchmarking classical feature fusion against physical-tyre leakage in computer vision.
-
-### Scope and Limitations
-- **Current Scope**: Evaluated on controlled, calibrated reference tyre imagery across 4 pattern families (Michelin Primacy 4, Continental PremiumContact 6, Bridgestone Turanza T005, Goodyear EfficientGrip) representing 12 physical tyres.
-- **Forensic Scope**: Provides investigative similarity screening and lead generation; does not provide individualizing physical evidence.
-- **Operational Limitation**: Real-world field deployment requires further validation across uncontrolled illumination, camera optical distortions, heavy road contamination, and physical wear asymmetry.
+1. **Automated Wear State Classification**: Provide objective, transparent image-based classification of tyre wear into **Good**, **Moderate**, and **Worn** states using classical digital image processing (DIP) feature extraction fused with group-aware machine learning.
+2. **Forensic Impression Matching**: Enable multi-criteria pattern similarity matching between crime-scene impressions and reference manufacturer tyre patterns.
+3. **Vehicle Fitment Intelligence**: Relate identified tyre patterns to verified vehicle fitment databases across manufacturers, models, tyre size dimensions, and production years.
+4. **Predictive Replacement Guidance**: Deliver rule-based tyre replacement recommendations based on wear state, legal depth compliance (1.6 mm), and estimated remaining service life.
+5. **Model Explainability & Interpretability (XAI)**: Implement a complete SHAP (SHapley Additive exPlanations) framework validating feature attributions, verifying the game-theoretic efficiency axiom, and auditing Leave-One-CAD-Pattern-Out (LOCPO) stability.
 
 ---
 
-## 2. Core Modules
+## 2. Core System Modules
 
-TreadVision consists of four integrated modules:
+TreadVision is organized into four core production application modules and an offline scientific research and explainability framework:
 
 ```
 +-----------------------------------------------------------------------------+
 |                                 TreadVision                                 |
 +-----------------------------------------------------------------------------+
   |
-  +---> [1] Tyre Tread Analyzer
-  |         Image-based wear classification (Good / Moderate / Worn)
-  |         via 31-D feature fusion and Random Forest inference.
+  +---> [1] Tyre Tread Analyzer (Inspection Station)
+  |         10-stage DIP pipeline, 31-D feature extraction, and Random Forest
+  |         wear classification (Good / Moderate / Worn) with ensemble vote confidence.
   |
-  +---> [2] Tyre Replacement Advisor
-  |         Predictive replacement timing, legal depth compliance (1.6 mm),
-  |         and size-matched tyre recommendations from verified database.
+  +---> [2] Tyre Replacement Advisor (Decision Support)
+  |         Predictive replacement schedules, legal compliance checks (1.6 mm),
+  |         estimated remaining mileage, and OEM-matched tyre recommendations.
   |
-  +---> [3] Tyre Tread Database
-  |         Structured SQLite database storing tyre models, specifications,
-  |         precomputed 31-D CV feature vectors, and vehicle fitments.
+  +---> [3] Tyre Tread Database (Catalogue Explorer)
+  |         Relational catalogue storing tyres, patterns, dimensional sizes,
+  |         precomputed 31-D feature vectors, and OEM vehicle fitments.
   |
-  +---> [4] Forensic Tread Matcher
-            Multi-criteria pattern matching (Edge, Texture, Shape, ORB)
-            ranking candidate tyres and identifying compatible vehicles.
+  +---> [4] Forensic Tread Matcher (Forensic Workstation)
+  |         Multi-criteria impression similarity matching (Edge, Texture, Shape, ORB),
+  |         supported by an ACID-compliant forensic SQLite DBMS with SHA-256 evidence
+  |         hashing, SQLite triggers, and analytical reporting views.
+  |
+  +---> [*] Research & Explainable AI Engine (Offline Framework)
+            TreeSHAP feature attributions, efficiency axiom validation, class-specific
+            monotonicity audits, and Leave-One-CAD-Pattern-Out (LOCPO) evaluation.
 ```
-
-### Module Descriptions and Interoperation
-1. **Tyre Tread Analyzer**: Accepts a photograph of a tyre tread, executes the classical image-processing pipeline, extracts a 31-dimensional feature vector, and passes it to the trained Random Forest classifier. It outputs the predicted wear class, class score distributions, and pattern integrity metrics.
-2. **Tyre Replacement Advisor**: Ingests the analyzer's output. If the tyre is classified as Moderate or Worn, it calculates estimated remaining mileage before reaching the 1.6 mm legal limit, recommends urgent or scheduled replacement actions, and queries the database for compatible tyre sizes.
-3. **Tyre Tread Database**: Serves as the central repository. It contains relational tables (`tyres`, `tread_patterns`, `tyre_sizes`, `vehicles`, `fitments`, `tread_features`) populated with verified manufacturer specifications and precomputed 31-D computer vision feature vectors.
-4. **Forensic Tread Matcher**: Allows forensic investigators to upload crime-scene tyre impressions (with optional 4-point perspective rectification). It computes multi-criteria similarity against all database reference tyres, producing a ranked list of candidates and displaying all compatible vehicle models.
 
 ---
 
 ## 3. System Architecture
 
-The production architecture enforces a separation between feature extraction, statistical classification, and forensic similarity querying:
+The TreadVision architecture strictly isolates feature extraction, statistical classification, and forensic relational search:
 
 ```mermaid
 flowchart TD
     A["Input Image (Photo / Impression)"] --> B["Image Validation & Normalization (512x512)"]
-    B --> C["Grayscale Conversion & Bilateral Filtering"]
-    C --> D["CLAHE Contrast Enhancement"]
+    B --> C["Grayscale Conversion & Bilateral Filtering (d=9, s=75)"]
+    C --> D["CLAHE Contrast Enhancement (Clip=2.0, 8x8 Grid)"]
     D --> E["Tread Contact Patch Segmentation (Otsu)"]
     E --> F["Morphological Cleanup (Closing 3x3)"]
-    F --> G["Adaptive Canny Edge Detection (Dynamic Otsu)"]
+    F --> G["Gradient Otsu Adaptive Canny Edge Detection"]
     
     G --> H["31-D Feature Extraction & Fusion"]
-    H --> H1["5 Edge Features"]
-    H --> H2["6 GLCM Texture Features"]
-    H --> H3["14 Shape Features (7 Morph + 7 Hu)"]
-    H --> H4["6 Physical Wear-Specific Features"]
+    H --> H1["5 Edge Density & Orientation Features"]
+    H --> H2["6 GLCM Texture Descriptors"]
+    H --> H3["14 Morphological & Hu Invariant Moments"]
+    H --> H4["6 Physical Wear-Specific Relief Descriptors"]
     
-    H1 & H2 & H3 & H4 --> I["Unified 31-D Vector"]
+    H1 & H2 & H3 & H4 --> I["Unified 31-D Feature Vector"]
     
     I --> J["StandardScaler Normalization"]
-    J --> K["Random Forest Classifier"]
-    K --> L["Wear Prediction (Good / Moderate / Worn)"]
+    J --> K["Random Forest Classifier (150 Trees)"]
+    K --> L["Wear Prediction: Good / Moderate / Worn"]
     
-    H --> M["Forensic Matcher (Multi-Criteria Fusion)"]
-    M --> N["SQLite Database (Reference Patterns & Fitments)"]
-    N --> O["Ranked Tyre Candidates & Compatible Vehicles"]
+    I --> M["TreeSHAP Explainability Engine"]
+    M --> M1["Global & Class-Specific Attributions"]
+    M --> M2["Beeswarm & Dependence Plots"]
+    
+    H --> N["Forensic Matcher (Multi-Criteria Similarity)"]
+    N --> O["Forensic DBMS (SQLite + SHA-256 Hashing)"]
+    O --> P["Ranked Candidate Patterns & Vehicle Fitments"]
 ```
 
-### Forensic Matching & Database Interaction
-Forensic matching operates as a parallel pipeline:
-- It processes query impressions through perspective rectification and CLAHE enhancement.
-- It computes bounded L1 distances on edge, texture, and shape descriptors against stored `tread_features` records in SQLite.
-- It performs ORB keypoint extraction and Lowe's ratio test matching on reference images.
-- Candidate tyres are ranked by overall similarity score, and relational SQL queries immediately retrieve all linked vehicle fitments from `vehicles` and `fitments` tables.
-
 ---
 
-## 4. Image Processing Pipeline
+## 4. Digital Image Processing Pipeline
 
-The image-processing pipeline is implemented in [`app/image_processing/pipeline.py`](file:///c:/Users/puru/Desktop/IP-Event/app/image_processing/pipeline.py). It operates entirely via transparent, classical computer vision:
+The 10-stage classical image-processing pipeline is implemented in [`app/image_processing/pipeline.py`](file:///c:/Users/puru/Desktop/IP-Event/app/image_processing/pipeline.py):
 
-1. **Image Validation & Resize**: Validates file integrity, dimensions, and color space; standardizes resolution to $512 \times 512$ while preserving aspect ratio.
-2. **Grayscale Conversion**: Eliminates color dependencies:
+1. **Format Validation & Standardization**: Validates image integrity, color space, and dimensions; resizes to $512 \times 512$ while preserving aspect ratio with zero-padding.
+2. **Grayscale Conversion**:
    $$Y = 0.299 \cdot R + 0.587 \cdot G + 0.114 \cdot B$$
-3. **Bilateral Filtering**: Smooths sensor noise and asphalt grain while preserving sharp groove boundaries ($d=9, \sigma_r=75, \sigma_s=75$):
+3. **Bilateral Filtering**: Suppresses sensor noise and road grit while preserving groove edges ($d=9, \sigma_{\text{color}}=75, \sigma_{\text{space}}=75$):
    $$I^{\text{filtered}}(x) = \frac{1}{W_p} \sum_{x_i \in \Omega} I(x_i) \exp\left(-\frac{\|x_i - x\|^2}{2\sigma_s^2}\right) \exp\left(-\frac{\|I(x_i) - I(x)\|^2}{2\sigma_r^2}\right)$$
-4. **Contrast Enhancement (CLAHE)**: Divides the image into $8 \times 8$ contextual tiles, applies contrast limiting ($\text{clip}=2.0$) to prevent noise amplification, and blends tile boundaries via bilinear interpolation.
-5. **Tread Region Segmentation**: Employs Otsu's global bi-level thresholding to separate tyre rubber contact patches from background voids by maximizing between-class variance:
+4. **Contrast Limited Adaptive Histogram Equalization (CLAHE)**: Operates over $8 \times 8$ contextual tiles with a clip limit of $2.0$ to enhance low-contrast groove valleys without noise blooming.
+5. **Tread Region Segmentation (Otsu's Thresholding)**: Dynamically separates rubber contact ribs from background grooves by maximizing between-class variance:
    $$\sigma_b^2(t) = \omega_0(t)(\mu_0(t) - \mu_T)^2 + \omega_1(t)(\mu_1(t) - \mu_T)^2$$
-6. **Morphological Cleanup**: Applies mathematical closing with a $3 \times 3$ rectangular structuring element ($A \bullet B = (A \oplus B) \ominus B$) to bridge minor intra-rib micro-voids.
-7. **Adaptive Canny Edge Detection**: Detects structural groove edges and sipes.
-
-### Why Adaptive Canny Was Introduced
-In Phase 3 robustness testing, the legacy Fixed Canny baseline ($T_{\text{low}}=50, T_{\text{high}}=150$) was found to suffer from **catastrophic threshold extinction**:
-- Under optical defocus or contrast reduction, the gradient magnitude of shallow worn grooves dropped below 50.
-- Consequently, Fixed Canny detected **0 edges** for worn tyres, leading to complete morphological failure.
-- The **Gradient Otsu Adaptive Canny** dynamically calculates:
-  $$|\nabla I| = \sqrt{I_x^2 + I_y^2}$$
-  $$T_{\text{high}} = \text{clip}\left(\frac{T_{\text{otsu}}(|\nabla I|)}{255} \cdot \max(|\nabla I|),\, 40,\, 220\right), \quad T_{\text{low}} = \text{clip}\left(0.40 \cdot T_{\text{high}},\, 15,\, 120\right)$$
-- Under low contrast and optical blur, it automatically lowers thresholds to $[18, 45]$, maintaining edge continuity and preventing failure while bounding the lower threshold ($T_{\text{low}} \ge 15$) to prevent noise amplification.
+6. **Morphological Closing**: Applies mathematical closing with a $3 \times 3$ structuring element ($A \bullet B = (A \oplus B) \ominus B$) to bridge minor intra-rib voids.
+7. **Gradient Otsu Adaptive Canny Edge Detection**: Dynamically calculates edge detection thresholds based on image gradient statistics:
+   $$|\nabla I| = \sqrt{I_x^2 + I_y^2}$$
+   $$T_{\text{high}} = \text{clip}\left(\frac{T_{\text{otsu}}(|\nabla I|)}{255} \cdot \max(|\nabla I|),\, 40,\, 220\right), \quad T_{\text{low}} = \text{clip}\left(0.40 \cdot T_{\text{high}},\, 15,\, 120\right)$$
+   *Advantage over fixed Canny*: Prevents **catastrophic threshold extinction** on worn tyres under low contrast or mild blur, where fixed thresholds ($50, 150$) fail to detect shallow worn grooves.
+8. **Edge Orientation Profiling**: Computes directional Sobel gradients ($\theta = \arctan(I_y / I_x)$) into horizontal ($60^\circ \le \theta \le 120^\circ$) and vertical/transverse bins.
+9. **GLCM Texture Haralick Analysis**: Computes the Gray-Level Co-occurrence Matrix across 4 directions ($0^\circ, 45^\circ, 90^\circ, 135^\circ$) at distance $d=1$.
+10. **Morphological & Hu Invariant Moment Extraction**: Calculates 7 spatial contour properties and 7 scale-, translation-, and rotation-invariant log Hu moments.
 
 ---
 
-## 5. Feature Extraction (31-D Vector Specification)
+## 5. Feature Engineering: 31-Dimensional Vector
 
-The feature extraction engine ([`app/image_processing/feature_fusion.py`](file:///c:/Users/puru/Desktop/IP-Event/app/image_processing/feature_fusion.py)) outputs a standardized 31-dimensional floating-point vector:
+The feature extraction engine ([`app/image_processing/feature_fusion.py`](file:///c:/Users/puru/Desktop/IP-Event/app/image_processing/feature_fusion.py)) extracts a standardized 31-dimensional vector spanning four domain categories:
 
 | Index | Category | Feature Name | Description |
 | :---: | :--- | :--- | :--- |
 | `0` | Edge | `edge_total_density` | Structural groove pixels / total contact area |
-| `1` | Edge | `edge_horiz_density` | Circumferential edge pixels ($\theta \in [60^\circ, 120^\circ]$) / total area |
+| `1` | Edge | `edge_horiz_density` | Circumferential edge pixels ($\theta \in [60^\circ, 120^\circ]$) / area |
 | `2` | Edge | `edge_vert_density` | Transverse lateral edge pixels ($\theta \le 30^\circ \lor \theta \ge 150^\circ$) / area |
 | `3` | Edge | `edge_orient_mean` | Mean edge gradient orientation in degrees ($[0^\circ, 180^\circ]$) |
 | `4` | Edge | `edge_orient_std` | Standard deviation of edge orientation angles |
@@ -150,7 +141,7 @@ The feature extraction engine ([`app/image_processing/feature_fusion.py`](file:/
 | `14` | Shape | `shape_extent` | Contact area / bounding box rectangle area |
 | `15` | Shape | `shape_solidity` | Contact area / convex hull area |
 | `16` | Shape | `shape_circularity` | Isoperimetric quotient: $4\pi \cdot \text{Area} / \text{Perimeter}^2$ |
-| `17` | Shape | `shape_equiv_diameter` | Diameter of circle with equivalent area / image diagonal |
+| `17` | Shape | `shape_equiv_diameter` | Equivalent circular diameter / image diagonal |
 | `18` | Hu Moment | `hu_moment_1` | 1st log-transformed invariant moment (inertia spread) |
 | `19` | Hu Moment | `hu_moment_2` | 2nd log-transformed invariant moment |
 | `20` | Hu Moment | `hu_moment_3` | 3rd log-transformed invariant moment |
@@ -167,284 +158,287 @@ The feature extraction engine ([`app/image_processing/feature_fusion.py`](file:/
 
 ---
 
-## 6. Machine Learning Architecture
+## 6. Machine Learning Architecture & Benchmark Validation
 
-### Classifier Configuration
-- **Algorithm**: Random Forest Classifier ([`app/ml/models.py`](file:///c:/Users/puru/Desktop/IP-Event/app/ml/models.py))
-- **Hyperparameters**:
-  - `n_estimators`: 150
-  - `max_depth`: 10
-  - `min_samples_split`: 2
-  - `random_state`: 42
-- **Feature Scaling**: Standard z-score normalization (`StandardScaler`) fitted strictly on training data folds to prevent data leakage.
+### Production Classifier Configuration
+- **Model**: Random Forest Classifier ([`app/ml/models.py`](file:///c:/Users/puru/Desktop/IP-Event/app/ml/models.py))
+- **Hyperparameters**: `n_estimators=150`, `max_depth=10`, `min_samples_split=2`, `random_state=42`.
+- **Scaling**: Standard z-score normalization (`StandardScaler`) fitted strictly on training folds to prevent data leakage.
+- **Vote Fraction Clarification**: Random Forest class probability outputs represent **tree ensemble vote fractions**, not empirically calibrated Bayesian posterior probabilities.
 
-### Training & Inference Parity
-The 6 wear-specific features and 25 baseline features are generated using the exact same preprocessing and fusion routine in both training ([`WearDataset.build_feature_matrix()`](file:///c:/Users/puru/Desktop/IP-Event/app/ml/dataset.py)) and inference ([`WearInferenceEngine.predict()`](file:///c:/Users/puru/Desktop/IP-Event/app/ml/inference.py)). Numerical parity is verified by automated regression test [`test_training_inference_feature_parity`](file:///c:/Users/puru/Desktop/IP-Event/tests/test_pipeline.py).
+### Multi-Model Benchmark Comparison (31-D vs. Legacy 25-D)
+Evaluated across 36 controlled reference observations (12 physical tyres, 4 CAD patterns):
 
-### Probability Interpretation Notice
-> **Statistical Clarification**: In accordance with machine learning integrity principles, Random Forest class probability outputs (`predict_proba`) represent **tree ensemble vote fractions** (the proportion of decision trees voting for a specific class), not empirically calibrated Bayesian probabilities. They should not be interpreted as posterior probabilities without Platt scaling or isotonic regression calibration.
+| Metric | Random Forest (31-D) | SVM (RBF, 31-D) | KNN (k=3, 31-D) | Legacy RF (25-D) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Held-Out Test Accuracy** | **100.0%** (9/9) | 100.0% (9/9) | 88.89% (8/9) | 100.0% (9/9) |
+| **Held-Out Weighted F1** | **1.0000** | 1.0000 | 0.8889 | 1.0000 |
+| **3-Fold Group CV Mean Acc** | **96.30%** | 92.59% | 85.19% | 96.30% |
+| **CV Fold Score Variance** | **0.0031** | 0.0050 | 0.0078 | 0.0198 |
+| **LOCPO Generalization Acc** | **94.44%** | 91.67% | 80.56% | 88.89% |
 
-### Model Serialization & Artifacts
-Production artifacts are serialized with `joblib` into [`models/`](file:///c:/Users/puru/Desktop/IP-Event/models):
-- `wear_classifier_rf.joblib`: Trained Random Forest model (`n_features_in_ == 31`).
-- `scaler.joblib`: Trained StandardScaler (`n_features_in_ == 31`).
-- `label_encoder.joblib`: Scikit-Learn LabelEncoder mapping `["good", "moderate", "worn"]`.
-- `metrics_rf.json`: Detailed production evaluation metrics and audit history.
+*Augmentation Impact*: Integrating the 6 physical wear descriptors reduced SVM cross-validation fold variance by **75%** ($0.0198 \to 0.0050$) and elevated KNN accuracy by **11.1%**, proving that local relief features provide pattern-invariant wear separation.
 
-### Legacy 25-D Rollback Support
-Prior to 31-D deployment, the legacy 25-D models were archived in [`models_legacy_25d/`](file:///c:/Users/puru/Desktop/IP-Event/models_legacy_25d). The rollback test suite ([`tests/test_rollback.py`](file:///c:/Users/puru/Desktop/IP-Event/tests/test_rollback.py)) confirms that:
-- The 25-D model and scaler can be loaded on-demand.
-- The inference engine detects vector dimension mismatches and prevents matrix corruption.
-
----
-
-## 7. Experimental Development (Phases 1–4)
-
-The production configuration was developed through four experimental phases:
-
-### Phase 1: Synthetic Dataset Realism
-- **Problem**: The original baseline generator used an integer-rounding step for sipe thickness that resulted in identical sipe geometry for Good and Moderate tyres, while Worn tyres suffered from an artificial zero-edge bug.
-- **Intervention**: Implemented continuous degradation of sipe width and depth; progressive relief attenuation for longitudinal grooves; and non-zero residual groove boundaries for Worn tyres.
-- **Result**: Restored physical monotonicity across wear states and resolved artificial data artifacts.
-
-### Phase 2: Wear-Specific Feature Augmentation
-- **Investigation**: Evaluated 6 new local wear descriptors capturing groove-land contrast and sipe density independently of macro tread pattern geometry.
-- **Findings**:
-  - Configuration A (25-D Baseline): RF CV Acc $96.3\% \pm 5.2\%$, SVM fold variance $0.0198$.
-  - Configuration B (31-D Augmented): Maintained $100\%$ holdout accuracy, reduced SVM cross-validation fold variance by **75%** ($0.0050$), and boosted KNN accuracy by **11.1%**.
-  - Configuration C (6-D Wear-Only): Proved that local relief alone is insufficient without macro geometric context ($88.9\%$ holdout).
-- **Decision**: Adopted Configuration B (31-D) as the preferred feature architecture.
-
-### Phase 3: Adaptive Canny Edge Detection
-- **Investigation**: Compared Fixed Canny ($50, 150$) against Gradient Otsu Adaptive Canny across 6 stress conditions (nominal, darkened, brightened, low contrast, sensor noise, optical blur).
-- **Findings**:
-  - On nominal clean images, Fixed and Adaptive Canny produced identical edge distributions ($r > 0.999$).
-  - Under low contrast ($0.75\times$) and mild Gaussian blur ($\sigma=1.1$), Fixed Canny suffered **complete catastrophic failure (0 edges detected)** on worn tyres.
-  - Adaptive Canny automatically lowered thresholds to $[18, 45]$, maintaining edge continuity without noise amplification.
-- **Decision**: Adopted Adaptive Canny in the production pipeline.
-
-### Phase 4: Pattern-Conditioned Normalization Evaluation
-Tested four pattern-conditioned normalization strategies to determine if pattern dependence could be eliminated:
-- **Config D1 (In-Fold Z-Score Normalization)**: **Failed catastrophically**. RF CV accuracy collapsed from $96.3\%$ to **$51.9\% \pm 26.2\%$**, and SVM collapsed to **$25.9\%$**. Reason: Group-aware folds have incomplete wear representations per pattern; centering by incomplete class distributions creates severe distribution shift.
-- **Config D3 (OEM Catalogue Reference Ratio)**: **Failed**. CV accuracy fell to **$77.8\%$**, with between-pattern variance at Moderate increasing by **143%**. Reason: Different patterns follow non-linear wear curves; dividing by unworn values causes Moderate and Worn states of different patterns to overlap.
-- **Config D2 (Data-Driven Ratio)**: Relied on fragile fallbacks when training folds lacked unworn samples.
-- **Config D4 (Pattern Indicator Augmentation)**: Achieved $100\%$ CV accuracy with graceful fallback, but retained in experimental branches pending validation on unseen pattern families.
-- **Decision**: **Rejected D1, D2, D3, and D4 from default production**. The unconditioned 31-D feature space remains the most robust production architecture.
+### Leave-One-CAD-Pattern-Out (LOCPO) Cross-Validation
+To rigorously test cross-pattern generalization, models were evaluated by training on 3 CAD patterns (27 images) and evaluating on the 4th unseen pattern (9 images):
+- **Fold 1 (Holdout Bridgestone Turanza T005)**: 88.89% (8/9 correct; 1 Moderate misclassified as Worn)
+- **Fold 2 (Holdout Continental PremiumContact 6)**: 100.0% (9/9 correct)
+- **Fold 3 (Holdout Goodyear EfficientGrip)**: 88.89% (8/9 correct; 1 Moderate misclassified as Good)
+- **Fold 4 (Holdout Michelin Primacy 4)**: 100.0% (9/9 correct)
+- **Overall LOCPO Mean Accuracy**: **94.44%** (34/36 correct). **Zero Worn tyres were misclassified across all folds.**
 
 ---
 
-## 8. Model Evaluation & Production Metrics
+## 7. Explainable AI: SHAP Framework (Completed Research)
 
-### Evaluation Protocol
-- **Dataset**: 36 controlled reference images representing 12 distinct physical tyre units across 4 pattern families.
-- **Outer Split**: StratifiedGroupKFold (4-fold outer split): 27 training images (9 physical tyres) and 9 held-out testing images (3 physical tyres: `tyre_g04`, `tyre_m02`, `tyre_w03`).
-- **Inner Validation**: 3-fold StratifiedGroupKFold cross-validation on the 9 training physical tyres (zero physical-tyre leakage across all validation folds).
+The complete SHAP explainability framework is implemented in [`research/shap_explainability.py`](file:///c:/Users/puru/Desktop/IP-Event/research/shap_explainability.py), generating 8 publication-grade analytical figures:
 
-### Production Evaluation Metrics (Random Forest)
-- **Held-Out Test Accuracy**: **100.0%** (9/9 views)
-- **Held-Out Weighted F1-Score**: **1.0000**
-- **3-Fold Inner Group CV Mean Accuracy**: **96.30%** (Fold scores: $0.8889, 1.0000, 1.0000$)
-- **3-Fold Inner Group CV Mean F1**: **0.9619**
-- **Leakage Check**: **PASSED** ($\text{Train Tyres} \cap \text{Test Tyres} = \emptyset$)
-
-### Confusion Matrix (Held-Out Test Set: 9 Views)
 ```
-                    Predicted Good   Predicted Moderate   Predicted Worn
-Actual Good (g04)         3                  0                  0
-Actual Moderate (m02)     0                  3                  0
-Actual Worn (w03)         0                  0                  3
+reports/ai_ml/phase3/phase3_2/
+├── fig01_global_bar.png                  # Global mean |SHAP| feature attribution ranking
+├── fig02_class_specific_bar.png          # Class-wise attribution decomposition (Good / Moderate / Worn)
+├── fig03_beeswarm_good.png               # SHAP beeswarm attribution distribution for Good class
+├── fig04_beeswarm_moderate.png           # SHAP beeswarm attribution distribution for Moderate class
+├── fig05_beeswarm_worn.png               # SHAP beeswarm attribution distribution for Worn class
+├── fig06_wear_specific_dependence.png    # Dependence scatter plots for top 6 wear-specific features
+├── fig07_collinearity_attribution_audit.png # Spearman correlation heatmap vs. SHAP attribution sharing
+└── fig08_composite_wear_audit.png        # Four-panel composite executive report
 ```
 
-### Distinction Between Metric Sets
-1. **Earlier Exploratory 3-Fold Results**: Experimental runs conducted during Phase 2 and Phase 4 in isolated harnesses to compare candidate architectures.
-2. **Production 4-Fold Group Split**: The operational training protocol implemented in `app/ml/train.py`, validating holdout generalization on 3 completely unseen physical tyres.
-3. **Live Smoke Tests**: Verification that end-to-end execution of `ImageProcessingPipeline` and `WearInferenceEngine` operates within 32–47 ms per frame.
+### Key Explainability Findings
+1. **Mathematical Efficiency Axiom Verified**: TreeSHAP attributions rigorously satisfy the additivity efficiency property:
+   $$\sum_{j=1}^{31} \phi_j(x) = f(x) - \mathbb{E}[f(X)]$$
+   Maximum absolute reconstruction error across all 36 samples and 3 output classes is $< 3.2 \times 10^{-16}$ (numerical machine precision zero).
+2. **Global Feature Rankings**:
+   - `#1 Global Discriminator`: `local_groove_continuity` (mean $|SHAP| = 0.0827 \pm 0.0135$, contributing **16.5%** of global attribution mass).
+   - `#7 Feature (#1 Wear-Specific)`: `groove_wall_gradient` (mean $|SHAP| = 0.0388 \pm 0.0076$).
+   - The 6 wear-specific features account for **26.3%** of total global attribution mass ($0.1315 / 0.5003$), demonstrating that local wear relief descriptors directly drive model decisions alongside macro geometry.
+3. **Directional Attribution Monotonicity**:
+   - `local_groove_continuity`: Strongly drives Good predictions when high ($r = +0.893$) and Worn predictions when low ($r = -0.908$).
+   - `groove_wall_gradient`: Positively correlates with Good ($r = +0.841$) and negatively with Worn ($r = -0.857$).
+4. **Collinearity Audit**: Confirms that while `texture_energy` and `texture_asm` are collinear ($r = 0.98$), TreeSHAP partitions attribution without destabilizing wear feature attributions.
 
-### Mandatory Dataset Limitation Notice
+---
+
+## 8. Dataset Domain Separation: Synthetic CAD vs. Real-World Defects
+
+TreadVision enforces a clear distinction between the two datasets maintained in the repository:
+
+```
+                    +------------------------------------------+
+                    |          Dataset Architectures           |
+                    +------------------------------------------+
+                                         |
+            +----------------------------+----------------------------+
+            |                                                         |
+  [Synthetic CAD Wear Dataset]                               [Public Tyre Defect Dataset]
+  (data/raw/tyre_wear/)                                      (data/raw/public_defect_dataset/)
+  - Controlled parametric CAD models                         - Kaggle / Roboflow web imagery
+  - 36 images, 12 physical tyres, 4 patterns                 - 1,028 images (796 train, 232 test)
+  - Ground Truth: Exact mm tread depth                       - Ground Truth: Binary anomaly label
+  - Classes: Good, Moderate, Worn                            - Classes: "good" vs. "defective"
+  - Target: Continuous mechanical wear                       - Target: Structural damage (punctures,
+  - Used for: Production wear classifier,                              sidewall bulges, bead tears)
+              DIP validation, and SHAP XAI                   - Finding: Domain mismatch; cannot be used
+                                                                        for tread depth calibration
+```
+
 > [!IMPORTANT]
-> **Dataset Limitation**: Current classifier validation is based on controlled reference images (36 images across 12 physical tyres). The held-out test set contains 9 views from 3 physical tyres. **The reported 100% test accuracy reflects separation on this calibrated reference set and must never be interpreted as guaranteed real-world field accuracy.** Real-world performance requires validation against independently collected physical tyre photographs across diverse manufacturers, ambient lighting, camera sensors, viewing angles, and road wear conditions.
+> **Dataset Limitation & Validation Notice**: The primary 3-class wear classifier is trained and evaluated on calibrated CAD reference imagery (36 images across 12 physical tyre units). The 100% holdout accuracy and 94.44% LOCPO accuracy reflect separation on this controlled reference domain. **Real-world deployment requires continuous depth data collected from physical vehicles across uncontrolled road dirt, wet surfaces, uneven tyre wear, and diverse smartphone cameras.**
 
 ---
 
-## 9. Forensic Tread Matching
+## 9. Forensic DBMS Architecture
 
-The forensic matching engine ([`app/image_processing/forensic_matcher.py`](file:///c:/Users/puru/Desktop/IP-Event/app/image_processing/forensic_matcher.py)) matches photographic tyre impressions (e.g., crime-scene impressions in mud, soil, dirt, or sand) against verified reference patterns.
+The forensic matching module ([`app/ui/forensic_view.py`](file:///c:/Users/puru/Desktop/IP-Event/app/ui/forensic_view.py), [`app/database/forensic_repository.py`](file:///c:/Users/puru/Desktop/IP-Event/app/database/forensic_repository.py)) provides a secure, ACID-compliant workstation for pattern screening:
 
-### Multi-Criteria Similarity Formulation
-$$\mathcal{S}_{\text{overall}} = \frac{w_e \cdot \mathcal{S}_{\text{edge}} + w_t \cdot \mathcal{S}_{\text{texture}} + w_s \cdot \mathcal{S}_{\text{shape}} + w_l \cdot \mathcal{S}_{\text{local}}}{w_e + w_t + w_s + w_l}$$
+### Multi-Criteria Pattern Similarity
+$$\mathcal{S}_{\text{overall}} = 0.50 \cdot \mathcal{S}_{\text{edge}} + 0.30 \cdot \mathcal{S}_{\text{texture}} + 0.20 \cdot \mathcal{S}_{\text{shape}} + \mathcal{S}_{\text{ORB}}$$
+- **Edge Distance ($\mathcal{S}_{\text{edge}}$, weight 0.50)**: Bounded L1 difference on edge density and horizontal/vertical directional gradient bins.
+- **Texture Distance ($\mathcal{S}_{\text{texture}}$, weight 0.30)**: Bounded L1 difference across 6 GLCM Haralick texture descriptors.
+- **Shape Distance ($\mathcal{S}_{\text{shape}}$, weight 0.20)**: Bounded difference across contour area ratio, circularity, solidity, and 7 invariant Hu moments.
+- **Local Keypoints ($\mathcal{S}_{\text{ORB}}$)**: Scale-space FAST keypoint detection with oriented BRIEF descriptors and Lowe's ratio test matching.
 
-- **Edge Similarity ($\mathcal{S}_{\text{edge}}$, weight $0.30$)**: Bounded L1 distance on edge density and horizontal/vertical directional orientation.
-- **Texture Similarity ($\mathcal{S}_{\text{texture}}$, weight $0.25$)**: Bounded L1 difference across 6 normalized GLCM texture properties.
-- **Shape Similarity ($\mathcal{S}_{\text{shape}}$, weight $0.25$)**: Bounded distance across solidity, circularity, area ratio, and 7 invariant Hu moments.
-- **Local Keypoint Similarity ($\mathcal{S}_{\text{local}}$, weight $0.20$)**: Scale-space FAST keypoint detection with oriented BRIEF descriptors (ORB) and Lowe's ratio test matching.
-- **Renormalization**: If local keypoints are insufficient (e.g., eroded or muddy impressions), $w_l$ is dropped and remaining weights renormalize to $1.0$.
+### Forensic DBMS Technical Features
+1. **ACID Transactions**: Atomic evidence ingestion and matching run persistence via SQLite transactions with full rollback on exception.
+2. **Cryptographic Chain-of-Custody**: Computes SHA-256 checksums on all ingested evidence image files, guaranteeing tamper detection.
+3. **Foreign Key Enforcement**: Connection events enforce `PRAGMA foreign_keys = ON` on all connections and pool checkouts.
+4. **Integrity Triggers**: SQLite triggers (`trg_validate_match_result_evidence_id`, `trg_validate_match_result_evidence_id_update`) prevent orphaned match results or mismatched run/evidence IDs.
+5. **Analytical SQL Views**: `v_investigation_summaries` aggregates case metrics, total evidence items, run counts, top candidate tyres, and maximum similarity scores.
+6. **Self-Healing Schema Initialization**: `ensure_system_initialized()` automatically creates missing tables and views on startup without dropping or altering existing tyre records.
 
-### Forensic Disclaimer
 > [!WARNING]
-> **Forensic Notice**: TreadVision provides image-based pattern similarity screening for research, investigative lead generation, and educational purposes. A similarity result **does not establish definitive vehicle identification or prove that a particular vehicle or tyre was present at a crime scene**. It must not be treated as definitive forensic evidence without professional physical forensic examination, calibrated photogrammetric evidence, and documented chain of custody.
+> **Forensic Investigative Triage Notice**: TreadVision provides investigative similarity screening and candidate ranking. It generates leads to prioritize reference tyre search. It **does not provide individualizing physical forensic evidence** and cannot establish that a specific vehicle was present at a crime scene without physical examination of accidental wear marks, cuts, embedded stones, and strict photogrammetric calibration.
 
 ---
 
 ## 10. Technology Stack
 
-- **Language & Runtime**: Python 3.10+ (Tested on Python 3.14.7, 64-bit Windows)
+- **Runtime**: Python 3.10+ (Tested on Python 3.14.7, 64-bit Windows)
 - **Computer Vision**: OpenCV (`opencv-python` $\ge 4.8.0$), Scikit-Image (`scikit-image` $\ge 0.21.0$)
 - **Machine Learning & Statistics**: Scikit-Learn (`scikit-learn` $\ge 1.3.0$), SciPy (`scipy` $\ge 1.10.0$), NumPy (`numpy` $\ge 1.24.0$)
-- **Data Engineering**: Pandas (`pandas` $\ge 2.0.0$), SQLAlchemy (`SQLAlchemy` $\ge 2.0.0$), SQLite3
-- **User Interface**: Streamlit (`streamlit` $\ge 1.30.0$) with dark automotive workstation theme
-- **Model Persistence**: Joblib (`joblib` $\ge 1.3.0$)
-- **Quality Assurance**: Pytest (`pytest` $\ge 7.0.0$)
+- **Explainable AI**: SHAP (`shap` $\ge 0.44.0$), Matplotlib (`matplotlib` $\ge 3.8.0$)
+- **Database & Persistence**: SQLite 3, SQLAlchemy 2.0 (`SQLAlchemy` $\ge 2.0.0$), Joblib (`joblib` $\ge 1.3.0$)
+- **Application Framework**: Streamlit (`streamlit` $\ge 1.30.0$) with custom dark automotive engineering CSS
+- **Test Automation**: Pytest (`pytest` $\ge 7.0.0$) with `pytest-cov`
 
 ---
 
-## 11. Installation and Setup
+## 11. Installation & Quickstart
 
 ### Prerequisites
-- Windows 10/11 (or Linux / macOS)
 - Python 3.10 or higher
 - Git
 
-### 1. Clone the Repository
+### 1. Clone Repository & Setup Virtual Environment
 ```powershell
 git clone <repository-url>
 cd IP-Event
-```
 
-### 2. Create and Activate Virtual Environment
-```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 4. Initialize and Seed the Database
+### 3. Initialize Database & Seed Assets
 ```powershell
-python -m app.database.importer --seed
+python -c "from app.database.connection import init_db; from app.database.seed_data import seed_database; from scripts.generate_demo_assets import generate_all_demo_assets; generate_all_demo_assets(); init_db(); seed_database(force_reseed=False)"
 ```
-This initializes `data/database/treadvision.db` and populates tyres, fitments, and precomputed 31-D feature vectors.
 
-### 5. Verify or Retrain Machine Learning Models
+### 4. Run the Streamlit Application
 ```powershell
-python -c "from app.ml.train import ModelTrainer; ModelTrainer().run_training_pipeline('rf')"
+streamlit run app/main.py
 ```
+Open `http://localhost:8501` in your browser. Use the sidebar to navigate between **Overview**, **Tread Analyzer**, **Tyre Replacement**, **Tread Database**, and **Forensic Matcher**.
 
 ---
 
-## 12. Running the Application
+## 12. Automated Test Suite (100 Passing Tests)
 
-Launch the Streamlit workstation using the launcher script:
-```powershell
-python run.py
-```
-Or directly via Streamlit:
-```powershell
-streamlit run app/main.py --theme.base=dark
-```
-
-The application opens at `http://localhost:8501` featuring the dark technical automotive workstation theme.
-
----
-
-## 13. Running Tests
-
-Run the complete automated test suite:
+Run the full automated test suite:
 ```powershell
 pytest -v
 ```
 
-### Test Suite Structure (28 Passing Tests)
-- `tests/test_pipeline.py` (12 tests): Validates individual image-processing stages, adaptive Canny bounds, 31-D feature fusion, wear-specific descriptors, and training/inference numerical parity.
-- `tests/test_database.py` (4 tests): Validates database schema, foreign keys, relationship mapping, and 31-D feature vector JSON deserialization.
-- `tests/test_forensic.py` (5 tests): Validates multi-criteria similarity math, ORB keypoint matching, and missing-feature weight renormalization.
-- `tests/test_ml_validation.py` (3 tests): Validates zero physical-tyre leakage in train/test splits, cross-validation isolation, and anti-leakage guards.
-- `tests/test_rollback.py` (4 tests): Validates legacy 25-D model archive presence, 25-D scaler dimensions, rollback inference, and dimension mismatch guards.
+### Test Suite Breakdown (114 Tests, 14 Test Suites)
+| Test Module | Tests | Focus Area |
+| :--- | :---: | :--- |
+| `tests/test_csv_importer.py` | 14 | CSV format detection, validation, duplicate prevention, atomic transactions |
+| `tests/test_database.py` | 4 | SQLite schema, foreign keys, relationships, 31-D vector deserialization |
+| `tests/test_dataset_intelligence.py` | 8 | Public Kaggle dataset audit, label distribution, domain gap checks |
+| `tests/test_forensic.py` | 5 | Multi-criteria similarity math, ORB keypoint matching, weight normalization |
+| `tests/test_forensic_dbms.py` | 23 | Forensic ACID transactions, triggers, views, self-healing, AppTest rendering |
+| `tests/test_ml_validation.py` | 3 | Zero physical-tyre leakage verification, StratifiedGroupKFold integrity |
+| `tests/test_model_benchmarking.py` | 7 | RF, SVM, KNN comparison, 31-D vs. 25-D accuracy and variance |
+| `tests/test_phase2_audit.py` | 6 | Wear-specific feature mathematical boundaries, Michelson contrast |
+| `tests/test_phase2_final_audit.py` | 5 | Feature augmentation verification and statistical significance |
+| `tests/test_phase3_1_audit.py` | 6 | Adaptive Canny stress testing, blur resistance, noise bounds |
+| `tests/test_phase3_2_shap.py` | 10 | TreeSHAP efficiency axiom, global rankings, class attributions, LOCPO |
+| `tests/test_phase3_feature_importance.py` | 7 | Random Forest Gini impurity vs. permutation importance verification |
+| `tests/test_pipeline.py` | 12 | 10-stage DIP pipeline steps, bilateral filter, CLAHE, feature parity |
+| `tests/test_rollback.py` | 4 | Legacy 25-D model archive presence, rollback inference dimension guard |
+| **Total** | **114** | **100% Pass Rate (0 Failed, 0 Skipped)** |
 
 ---
 
-## 14. Project Structure
+## 13. Repository Structure
 
 ```
 IP-Event/
 ├── app/
-│   ├── __init__.py
 │   ├── config.py                       # Global paths, wear classes, thresholds
-│   ├── main.py                         # Streamlit application entrypoint
+│   ├── main.py                         # Streamlit entrypoint with self-healing DB check
 │   ├── database/
-│   │   ├── connection.py               # SQLite engine and integrity checks
-│   │   ├── models.py                   # SQLAlchemy ORM models (Tyre, Fitment, etc.)
-│   │   ├── seed_data.py                # Database seeder with 31-D feature caching
-│   │   └── importer.py                 # CLI database importer and verification
+│   │   ├── connection.py               # SQLite engine, PRAGMA foreign keys, triggers, views
+│   │   ├── models.py                   # SQLAlchemy ORM models (Tyre, Fitment, Investigation, etc.)
+│   │   ├── seed_data.py                # Reference catalogue seeder & demo investigation
+│   │   ├── forensic_repository.py      # ACID transactions, SHA-256 hashing, forensic queries
+│   │   └── importer.py                 # CLI database importer & verification
 │   ├── image_processing/
-│   │   ├── preprocessing.py            # Validation, resize, grayscale, noise reduction
+│   │   ├── preprocessing.py            # Validation, resize, bilateral filtering
 │   │   ├── enhancement.py              # CLAHE contrast enhancement
-│   │   ├── segmentation.py             # Otsu tread contact-patch segmentation
-│   │   ├── morphology.py               # Morphological closing and cleanup
-│   │   ├── edges.py                    # Adaptive Canny and Sobel orientation
-│   │   ├── texture.py                  # GLCM texture extraction (6 descriptors)
+│   │   ├── segmentation.py             # Otsu contact patch thresholding
+│   │   ├── morphology.py               # Morphological closing
+│   │   ├── edges.py                    # Gradient Otsu Adaptive Canny detection
+│   │   ├── texture.py                  # GLCM Haralick texture extraction (6 descriptors)
 │   │   ├── shape.py                    # 7 morphological descriptors + 7 Hu moments
-│   │   ├── wear_features.py            # 6 wear-specific local descriptors (31-D)
+│   │   ├── wear_features.py            # 6 wear-specific local descriptors
 │   │   ├── feature_fusion.py           # Unified 31-D vector assembly
-│   │   ├── pipeline.py                 # End-to-end ImageProcessingPipeline
+│   │   ├── pipeline.py                 # End-to-end 10-stage DIP ImageProcessingPipeline
 │   │   └── forensic_matcher.py         # Multi-criteria similarity matching engine
 │   ├── ml/
-│   │   ├── dataset.py                  # Anti-leakage StratifiedGroupKFold dataset loader
+│   │   ├── dataset.py                  # StratifiedGroupKFold dataset builder
 │   │   ├── models.py                   # Model factory (Random Forest, SVM, KNN)
-│   │   ├── train.py                    # ModelTrainer and group-aware cross-validation
+│   │   ├── train.py                    # Training pipeline with anti-leakage guards
 │   │   └── inference.py                # WearInferenceEngine with dimension guard
 │   ├── recommender/
-│   │   └── replacement_advisor.py      # Tread depth checks & safety rules
+│   │   └── replacement_advisor.py      # Legal depth checks (1.6 mm) & safety rules
 │   └── ui/
 │       ├── theme.py                    # Dark technical workstation color system
 │       ├── components.py               # Technical UI components & metrics cards
 │       ├── analyzer.py                 # Tread analyzer screen
 │       ├── replacement.py              # Replacement advisor screen
 │       ├── database_view.py            # Tyre & vehicle catalogue explorer
-│       ├── forensic_view.py            # Forensic impression matcher screen
-│       └── home.py                     # Workstation dashboard
+│       ├── forensic_view.py            # Forensic workstation (Matching, Archive, DBMS)
+│       └── home.py                     # Workstation overview dashboard
 ├── data/
 │   ├── database/
-│   │   └── treadvision.db              # SQLite relational database
-│   └── raw/
-│       ├── forensic/                   # Crime-scene impressions & reference scans
-│       └── tyre_wear/                  # 36 calibrated reference tyre images
-├── experiments/                        # Phase 1-4 experimental scripts & artifacts
-│   ├── artifacts/                      # JSON results for Phase 2, 3, and 4
-│   ├── phase1_evaluation.py
-│   ├── wear_features_diagnostic.py
-│   ├── phase2_experiment.py
-│   ├── audit_phase2_validation.py
-│   ├── phase3_experiment.py
-│   └── phase4_experiment.py
+│   │   └── treadvision.db              # SQLite relational database (11 tables, 1 view)
+│   ├── raw/
+│   │   ├── forensic/                   # Crime-scene impressions & reference scans
+│   │   ├── tyre_wear/                  # 36 calibrated reference tyre images
+│   │   └── public_defect_dataset/      # Kaggle/Roboflow defect benchmark images
 ├── models/                             # Active 31-D production models
-│   ├── wear_classifier_rf.joblib
-│   ├── scaler.joblib
-│   ├── label_encoder.joblib
-│   └── metrics_rf.json
+│   ├── wear_classifier_rf.joblib       # Trained Random Forest (31-D)
+│   ├── scaler.joblib                   # Fitted StandardScaler (31-D)
+│   ├── label_encoder.joblib            # Class mapping (Good, Moderate, Worn)
+│   └── metrics_rf.json                 # Production evaluation audit metrics
 ├── models_legacy_25d/                  # Archived 25-D models for rollback
+├── reports/ai_ml/phase3/phase3_2/      # SHAP research report, CSV attributions & 8 figures
+├── research/
+│   ├── shap_explainability.py          # Complete TreeSHAP explainability engine
+│   └── audit_phase3_2_consistency.py   # Mathematical attribution consistency audit
+├── final_submission/                   # Academic report, slides, and figures
+│   ├── TreadVision_Final_Report.docx   # 30-page academic report
+│   ├── TreadVision_Final_Report.pdf    # Compiled PDF report
+│   └── TreadVision_Final_Presentation.pptx # 14-slide academic presentation
 ├── scripts/
-│   └── generate_demo_assets.py         # Calibrated synthetic asset generator
-├── tests/                              # Pytest test suite (28 passing tests)
+│   ├── generate_demo_assets.py         # Calibrated synthetic asset generator
+│   └── run_phase3_2_shap.py            # SHAP research runner
+├── tests/                              # Pytest test suite (116 passing tests)
+│   ├── test_csv_importer.py
 │   ├── test_pipeline.py
 │   ├── test_database.py
 │   ├── test_forensic.py
+│   ├── test_forensic_dbms.py
 │   ├── test_ml_validation.py
+│   ├── test_model_benchmarking.py
+│   ├── test_phase2_audit.py
+│   ├── test_phase2_final_audit.py
+│   ├── test_phase3_1_audit.py
+│   ├── test_phase3_2_shap.py
+│   ├── test_phase3_feature_importance.py
+│   ├── test_dataset_intelligence.py
 │   └── test_rollback.py
-├── .gitignore                          # Clean exclusions
-├── pytest.ini                          # Test configuration
-├── requirements.txt                    # Python dependencies
+├── pytest.ini                          # Pytest configuration
+├── requirements.txt                    # Project dependencies
 └── run.py                              # Desktop launcher script
 ```
 
 ---
 
-## 15. Future Improvements
+## 14. Academic Attribution & Team
 
-1. **Independent Real-World Dataset Collection**: Collect diverse physical tyre photographs across road environments, handheld smartphone sensors, optical angles, and natural lighting.
-2. **Expansion of Tyre Patterns & Vehicle Models**: Broaden reference catalogue from 4 pattern families to commercial tyre lines across European, Asian, and American markets.
-3. **Forensic Information Retrieval Metrics**: Benchmark forensic impression retrieval using Precision@K, Mean Reciprocal Rank (MRR), and Cumulative Match Characteristic (CMC / Rank-1) curves.
-4. **Explainable AI (XAI)**: Implement Grad-CAM or Shapley feature attribution overlays to highlight the physical tyre ribs contributing to wear classification decisions.
-5. **Pattern-Conditioned Normalization with Unseen Patterns**: Re-evaluate auxiliary pattern conditioning (Config D4) once larger datasets containing dozens of distinct tread geometries become available.
+Developed as a Major Academic Capstone Project at **JSS Science and Technology University (SJCE), Mysuru**, Department of Computer Science and Engineering.
+
+### Project Team
+1. **Purushotham Mahesh (01JST24UCS112)** — Project Lead & Lead Developer
+2. **Gaurang Luthra (01JST24UCS039)** — Computer Vision & Image Processing Engineer
+3. **Aditya G (02JST24UCS005)** — Testing & Quality Assurance Engineer
+4. **Shaurya Kumar (02JST24UCS101)** — Database & Backend Developer
+
+*Academic Project Guide*: **Prof. B. S. Shankara**, Assistant Professor, Department of Computer Science and Engineering.

@@ -14,7 +14,7 @@ import cv2
 from PIL import Image
 
 from sqlalchemy import text, func, desc
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.config import EVIDENCE_UPLOADS_DIR, BASE_DIR
 from app.database.connection import get_db_session
@@ -136,8 +136,8 @@ def get_or_create_investigation(
 
 
 def list_investigations(session: Session, include_archived: bool = True) -> List[Investigation]:
-    """List investigations ordered by latest creation."""
-    query = session.query(Investigation)
+    """List investigations ordered by latest creation with evidence images eagerly loaded."""
+    query = session.query(Investigation).options(joinedload(Investigation.evidence_images))
     if not include_archived:
         query = query.filter(Investigation.is_archived == False)
     return query.order_by(desc(Investigation.created_at)).all()

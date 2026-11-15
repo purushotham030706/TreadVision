@@ -163,10 +163,10 @@ def build_presentation():
     tf_t.margin_left = tf_t.margin_top = tf_t.margin_right = tf_t.margin_bottom = 0
 
     authors = [
-        ("Gaurang Luthra", "01JST24UCS039", "Classical DIP Pipeline & Edge Derivatives"),
-        ("Purushotham Mahesh", "01JST24UCS112", "31-D Feature Engineering & Explainability"),
-        ("Aditya G", "02JST24UCS005", "Machine Learning Core & Model Validation"),
-        ("Shaurya Kumar", "02JST24UCS101", "Forensic DBMS & Vehicle Intelligence UI")
+        ("Purushotham Mahesh", "01JST24UCS112", "Project Lead & Lead Developer"),
+        ("Gaurang Luthra", "01JST24UCS039", "Computer Vision & Image Processing Engineer"),
+        ("Aditya G", "02JST24UCS005", "Testing & Quality Assurance Engineer"),
+        ("Shaurya Kumar", "02JST24UCS101", "Database & Backend Developer")
     ]
     for idx, (nm, usn, role) in enumerate(authors):
         p = tf_t.add_paragraph() if idx > 0 else tf_t.paragraphs[0]
@@ -461,7 +461,7 @@ def build_presentation():
     add_bullet_point(tf_s8, "Production Classifier: ", "Random Forest ensemble (150 decision trees, max depth 10, balanced class subsampling).", font_size=11, space_after=10)
     add_bullet_point(tf_s8, "Condition Categories: ", "Good (>6.0 mm legal tread), Moderate (3.0-5.0 mm cautionary), and Worn (<2.0 mm unsafe).", font_size=11, space_after=10)
     add_bullet_point(tf_s8, "LOCPO Cross-Validation: ", "Leave-One-CAD-Pattern-Out across 4 master CAD patterns to prevent pattern memorization.", font_size=11, space_after=10)
-    add_bullet_point(tf_s8, "Out-of-Fold Performance: ", "Generalization Accuracy = 83.33%, Macro F1 = 0.830; 100% on within-pattern synthetic cohort.", font_size=11, space_after=10)
+    add_bullet_point(tf_s8, "Out-of-Fold Performance: ", "Generalization Accuracy = 94.44% (34/36 correct), Macro F1 = 0.9441; Folds 1, 2, 4 = 100%, Fold 3 = 77.78% (Turanza T005).", font_size=11, space_after=10)
     add_bullet_point(tf_s8, "Zero Unsafe Flips: ", "Zero Worn tyres were misclassified as Good in synthetic validation.", font_size=11, space_after=6)
 
     # =========================================================================
@@ -522,7 +522,7 @@ def build_presentation():
     add_header(s11, "Controlled Optical Perturbation & Robustness Testing")
 
     # Left Card: Summary Stats
-    add_card(s11, Inches(0.8), Inches(1.5), Inches(4.8), Inches(5.3), title="18-TEST ROBUSTNESS PROTOCOL")
+    add_card(s11, Inches(0.8), Inches(1.5), Inches(4.8), Inches(5.3), title="18-CHECK CONTROLLED EXPERIMENT")
     tb_s11_l = s11.shapes.add_textbox(Inches(1.0), Inches(2.1), Inches(4.4), Inches(4.5))
     tf_s11_l = tb_s11_l.text_frame
     tf_s11_l.word_wrap = True
@@ -573,10 +573,10 @@ def build_presentation():
     # =========================================================================
     s13 = prs.slides.add_slide(blank_layout)
     set_slide_background(s13)
-    add_header(s13, "System Verification & The 50:50 Implementation Breakdown")
+    add_header(s13, "System Verification & Departmental 50:50 Marking Guideline")
 
     # Left Card: 50% Established Libraries
-    add_card(s13, Inches(0.8), Inches(1.5), Inches(3.64), Inches(5.3), title="50% ESTABLISHED LIBRARIES")
+    add_card(s13, Inches(0.8), Inches(1.5), Inches(3.64), Inches(5.3), title="ESTABLISHED TOOLS (<= 50% CRITERIA)")
     tb_s13_l = s13.shapes.add_textbox(Inches(1.0), Inches(2.1), Inches(3.24), Inches(4.5))
     tf_s13_l = tb_s13_l.text_frame
     tf_s13_l.word_wrap = True
@@ -588,7 +588,7 @@ def build_presentation():
     add_bullet_point(tf_s13_l, "Infrastructure: ", "Streamlit web UI, SQLAlchemy ORM, SQLite DB, SHAP TreeExplainer, pytest testing harness.", font_size=11, space_after=8)
 
     # Middle Card: 50% Team-Designed Algorithms
-    add_card(s13, Inches(4.84), Inches(1.5), Inches(3.64), Inches(5.3), title="50% TEAM-DESIGNED CODE")
+    add_card(s13, Inches(4.84), Inches(1.5), Inches(3.64), Inches(5.3), title="TEAM-DESIGNED CODE (50% CRITERIA)")
     tb_s13_m = s13.shapes.add_textbox(Inches(5.04), Inches(2.1), Inches(3.24), Inches(4.5))
     tf_s13_m = tb_s13_m.text_frame
     tf_s13_m.word_wrap = True

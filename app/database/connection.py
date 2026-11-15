@@ -10,7 +10,8 @@ from sqlalchemy.orm import sessionmaker, Session
 from app.config import DATABASE_PATH, DATABASE_URL
 from app.database.models import (
     Base, Tyre, TreadPattern, TyreSize, Vehicle, Fitment, TreadFeatures,
-    Investigation, EvidenceImage, EvidenceFeatures, MatchingRun, MatchResult
+    Investigation, EvidenceImage, EvidenceFeatures, MatchingRun, MatchResult,
+    WearDatasetRecord
 )
 
 # Ensure parent directory exists
@@ -367,6 +368,8 @@ def verify_database_integrity(
             counts["evidence_features"] = sess.query(EvidenceFeatures).count()
             counts["match_results"] = sess.query(MatchResult).count()
             counts["matching_runs"] = sess.query(MatchingRun).count()
+            if "wear_dataset_records" in existing_tables:
+                counts["wear_dataset_records"] = sess.query(WearDatasetRecord).count()
 
             # Verify relationship references
             tyre_ids = set(t.id for t in sess.query(Tyre.id).all())

@@ -60,13 +60,49 @@ class WearDataset:
                     })
         return records
 
+    def load_combined_dataset(self, session: Optional[Any] = None) -> List[Dict[str, Any]]:
+        """
+        Load dataset records combining SQLite wear_dataset_records and local files.
+        Prioritizes database records (which include both baseline and CSV-imported samples).
+        Falls back to scanning directory if database is empty.
+        """
+        from app.database.connection import get_db_session
+        from app.database.models import WearDatasetRecord
+
+        sess = session or get_db_session()
+        should_close = session is None
+        records = []
+        try:
+            db_records = sess.query(WearDatasetRecord).all()
+            if db_records:
+                for r in db_records:
+                    vec = r.get_vector()
+                    records.append({
+                        "sample_id": r.sample_id,
+                        "file_path": r.image_path or r.sample_id,
+                        "label": r.wear_class.lower(),
+                        "tyre_id": r.physical_tyre_id or r.sample_id,
+                        "pattern_name": r.pattern_name,
+                        "source_type": r.source_type,
+                        "feature_vector": vec if len(vec) == len(FEATURE_NAMES) else None
+                    })
+                return records
+        except Exception:
+            pass
+        finally:
+            if should_close:
+                sess.close()
+
+        return self.scan_dataset()
+
     def build_feature_matrix(
         self,
         records: List[Dict[str, Any]],
         progress_callback=None
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str]]:
         """
-        Extract 25 classical computer vision features for each image.
+        Extract or load 31 classical computer vision features for each record.
+        Reuses pre-extracted feature vectors when present.
         Returns:
             (X, y, groups, file_paths)
         """
@@ -77,21 +113,31 @@ class WearDataset:
 
         total = len(records)
         for idx, rec in enumerate(records):
+            p_ident = str(rec.get("file_path", rec.get("sample_id", f"sample_{idx}")))
             if progress_callback:
-                progress_callback(idx + 1, total, rec["file_path"])
+                progress_callback(idx + 1, total, p_ident)
 
-            res = self.pipeline.process(rec["file_path"])
-            if res.success and res.feature_vector is not None:
-                X_list.append(res.feature_vector)
-                y_list.append(rec["label"])
-                groups_list.append(rec["tyre_id"])
-                paths_list.append(rec["file_path"])
+            # Fast path: pre-extracted feature vector available
+            if "feature_vector" in rec and rec["feature_vector"] is not None and len(rec["feature_vector"]) == len(FEATURE_NAMES):
+                X_list.append(np.array(rec["feature_vector"], dtype=np.float32))
+                y_list.append(str(rec["label"]).lower())
+                groups_list.append(str(rec.get("tyre_id", p_ident)))
+                paths_list.append(p_ident)
+            else:
+                # Process via classical image pipeline
+                res = self.pipeline.process(rec["file_path"])
+                if res.success and res.feature_vector is not None:
+                    X_list.append(res.feature_vector)
+                    y_list.append(str(rec["label"]).lower())
+                    groups_list.append(str(rec.get("tyre_id", p_ident)))
+                    paths_list.append(p_ident)
 
         if not X_list:
             return np.empty((0, len(FEATURE_NAMES))), np.empty(0), np.empty(0), []
 
         X = np.array(X_list, dtype=np.float32)
-        y = self.label_encoder.transform(y_list)
+        norm_y = [l.lower() for l in y_list]
+        y = self.label_encoder.transform(norm_y)
         groups = np.array(groups_list)
 
         return X, y, groups, paths_list

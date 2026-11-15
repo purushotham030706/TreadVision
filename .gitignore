@@ -57,6 +57,9 @@ desktop.ini
 data/processed/*
 data/temp_*
 
+# Candidate ML models
+models/candidate_*
+
 # Database backups
 *.db.bak
 data/database/*.db.bak

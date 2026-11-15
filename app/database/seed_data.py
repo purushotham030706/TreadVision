@@ -13,10 +13,12 @@ from app.config import REFERENCE_PATTERNS_DIR
 from app.database.connection import SessionLocal, init_db, verify_database_integrity
 from app.database.models import (
     Tyre, TreadPattern, TyreSize, Vehicle, Fitment, TreadFeatures,
-    Investigation, EvidenceImage, EvidenceFeatures, MatchResult
+    Investigation, EvidenceImage, EvidenceFeatures, MatchResult,
+    WearDatasetRecord
 )
 from app.image_processing.pipeline import ImageProcessingPipeline
 from app.image_processing.feature_fusion import FEATURE_NAMES
+from app.database.importer import compute_feature_vector_hash
 
 # Real, authentic automotive reference records
 TYRE_CATALOG = [
@@ -345,6 +347,10 @@ def seed_database(
         if session.query(Investigation).count() == 0:
             seed_demo_investigation(session=session)
 
+        # Seed baseline wear dataset records if table is empty
+        if session.query(WearDatasetRecord).count() == 0:
+            seed_baseline_wear_dataset(session=session)
+
         session.commit()
     except Exception as e:
         session.rollback()
@@ -416,6 +422,83 @@ def seed_demo_investigation(session: Session) -> Optional[Investigation]:
         session_instance=session
     )
     return session.query(Investigation).filter(Investigation.case_number == "CASE-2026-001").first()
+
+
+def seed_baseline_wear_dataset(session: Session) -> int:
+    """
+    Seed baseline controlled synthetic tyre wear dataset records into SQLite.
+    Loads pre-extracted 31-D feature vectors and ground truth wear classes.
+    """
+    import hashlib
+    import pandas as pd
+    from app.config import BASE_DIR
+
+    csv_path = BASE_DIR / "data" / "features" / "synthetic_features_31d.csv"
+    if not csv_path.exists():
+        return 0
+
+    df = pd.read_csv(csv_path)
+    count = 0
+
+    # Pattern mapping by tyre ID prefix
+    pattern_map = {
+        "tyre_g01": "Michelin Primacy 4",
+        "tyre_g02": "Michelin Primacy 4",
+        "tyre_g03": "Michelin Primacy 4",
+        "tyre_g04": "Continental PremiumContact 6",
+        "tyre_m01": "Continental PremiumContact 6",
+        "tyre_m02": "Continental PremiumContact 6",
+        "tyre_m03": "Bridgestone Turanza T005",
+        "tyre_m04": "Bridgestone Turanza T005",
+        "tyre_w01": "Bridgestone Turanza T005",
+        "tyre_w02": "Goodyear EfficientGrip",
+        "tyre_w03": "Goodyear EfficientGrip",
+        "tyre_w04": "Goodyear EfficientGrip",
+    }
+
+    for _, row in df.iterrows():
+        sample_id = str(row["image_id"]).strip()
+        existing = session.query(WearDatasetRecord).filter(WearDatasetRecord.sample_id == sample_id).first()
+        if existing:
+            continue
+
+        raw_label = str(row["original_label"]).strip().capitalize()
+        wear_class = raw_label if raw_label in ("Good", "Moderate", "Worn") else "Good"
+        tyre_id = str(row.get("physical_tyre_id", "")).strip()
+        pattern = pattern_map.get(tyre_id, "Synthetic Parametric Tread")
+
+        # Collect 31 features
+        feats = {}
+        vec = []
+        for feat in FEATURE_NAMES:
+            val = float(row[feat]) if pd.notnull(row.get(feat)) else 0.0
+            feats[feat] = val
+            vec.append(val)
+
+        vec_json = json.dumps(vec)
+        feats_json = json.dumps(feats)
+
+        # Hash fingerprint (content-based independent of sample_id)
+        rec_hash = compute_feature_vector_hash(vec, wear_class)
+
+        rec = WearDatasetRecord(
+            sample_id=sample_id,
+            wear_class=wear_class,
+            image_path=str(row.get("relative_image_path", "")).strip() or None,
+            image_checksum=None,
+            pattern_name=pattern,
+            physical_tyre_id=tyre_id or None,
+            source_type="synthetic_baseline",
+            dataset_name=str(row.get("dataset_name", "Synthetic Dataset")).strip(),
+            features_json=feats_json,
+            feature_vector=vec_json,
+            record_hash=rec_hash
+        )
+        session.add(rec)
+        count += 1
+
+    session.flush()
+    return count
 
 
 if __name__ == "__main__":

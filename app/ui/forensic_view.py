@@ -335,13 +335,6 @@ def _render_matching_workstation():
             Database transaction encountered an issue: {tx_error}. Match preview displayed from memory.
         </div>
         """, unsafe_allow_html=True)
-    elif tx_error:
-        st.markdown(f"""
-        <div class="tv-notice" style="border-left-color: #D8125B;">
-            <div class="tv-notice-title">DBMS PERSISTENCE NOTICE</div>
-            Database transaction encountered an issue: {tx_error}. Match preview displayed from memory.
-        </div>
-        """, unsafe_allow_html=True)
 
     # 4. Forensic Processing Stages View
     st.markdown("<br>", unsafe_allow_html=True)

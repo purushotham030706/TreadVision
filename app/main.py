@@ -26,17 +26,37 @@ from app.ui.analyzer import render_analyzer
 from app.ui.replacement import render_replacement
 from app.ui.database_view import render_database
 from app.ui.forensic_view import render_forensic
-from app.database.connection import init_db
-from app.database.seed_data import seed_database
+from app.database.connection import init_db, get_db_session
+from app.database.models import Tyre, Investigation, WearDatasetRecord
+from app.database.seed_data import seed_database, seed_demo_investigation, seed_baseline_wear_dataset
 from scripts.generate_demo_assets import generate_all_demo_assets
 
 
 def ensure_system_initialized():
-    """Ensure database and demo assets exist on startup."""
-    if not DATABASE_PATH.exists():
+    """Ensure database schema, reference catalogue, and demo assets exist on startup."""
+    db_existed = DATABASE_PATH.exists()
+    init_db()
+    if not db_existed:
         with st.spinner("Initializing reference database and calibrated assets..."):
             generate_all_demo_assets()
             seed_database(force_reseed=False)
+    else:
+        # Check if the database needs reference tyre catalogue or demonstration data
+        session = get_db_session()
+        try:
+            if session.query(Tyre).count() == 0:
+                generate_all_demo_assets()
+                seed_database(force_reseed=False)
+            else:
+                if session.query(Investigation).count() == 0:
+                    seed_demo_investigation(session)
+                if session.query(WearDatasetRecord).count() == 0:
+                    seed_baseline_wear_dataset(session)
+                session.commit()
+        except Exception:
+            session.rollback()
+        finally:
+            session.close()
 
 
 def main():

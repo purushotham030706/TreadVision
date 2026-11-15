@@ -207,7 +207,8 @@ class Investigation(Base):
         "EvidenceImage",
         back_populates="investigation",
         cascade="save-update, merge",
-        passive_deletes=True
+        passive_deletes=True,
+        lazy="joined"
     )
 
     def archive(self):
@@ -460,4 +461,61 @@ class MatchResult(Base):
             "matching_method": self.matching_method,
             "match_details": self.get_match_details(),
             "match_timestamp": self.match_timestamp.isoformat() if self.match_timestamp else None
+        }
+
+
+class WearDatasetRecord(Base):
+    """
+    Relational storage for tyre wear classification dataset records.
+    Accommodates both image-derived and pre-extracted 31-D feature records
+    with cryptographic deduplication, physical tyre grouping, and class stratification.
+    """
+    __tablename__ = "wear_dataset_records"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    sample_id = Column(String(120), nullable=False, unique=True, index=True)
+    wear_class = Column(String(20), nullable=False, index=True)  # Good, Moderate, Worn
+    image_path = Column(String(255), nullable=True)
+    image_checksum = Column(String(64), nullable=True, index=True)
+    pattern_name = Column(String(120), nullable=True, default="Unknown")
+    physical_tyre_id = Column(String(100), nullable=True, index=True)  # Group ID for anti-leakage splitting
+    source_type = Column(String(60), nullable=False, default="csv_import")  # 'synthetic_baseline', 'image_csv', 'features_csv'
+    dataset_name = Column(String(100), nullable=True, default="External CSV Import")
+    features_json = Column(Text, nullable=False)  # JSON dict of 31 named features
+    feature_vector = Column(Text, nullable=False)  # JSON list of 31 ordered floats
+    record_hash = Column(String(64), unique=True, nullable=False, index=True)  # SHA-256 fingerprint for deduplication
+    created_at = Column(DateTime, nullable=False, default=datetime.now)
+
+    __table_args__ = (
+        CheckConstraint(
+            "wear_class IN ('Good', 'Moderate', 'Worn', 'good', 'moderate', 'worn')",
+            name="check_valid_wear_class"
+        ),
+    )
+
+    def get_features(self) -> Dict[str, float]:
+        try:
+            return json.loads(self.features_json) if self.features_json else {}
+        except Exception:
+            return {}
+
+    def get_vector(self) -> List[float]:
+        try:
+            return json.loads(self.feature_vector) if self.feature_vector else []
+        except Exception:
+            return []
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "sample_id": self.sample_id,
+            "wear_class": self.wear_class.capitalize(),
+            "image_path": self.image_path,
+            "image_checksum": self.image_checksum,
+            "pattern_name": self.pattern_name,
+            "physical_tyre_id": self.physical_tyre_id,
+            "source_type": self.source_type,
+            "dataset_name": self.dataset_name,
+            "features": self.get_features(),
+            "created_at": self.created_at.isoformat() if self.created_at else None
         }

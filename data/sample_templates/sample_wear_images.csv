@@ -1,0 +1,4 @@
+image_path,label,physical_tyre_id,pattern_name,dataset_name
+data/raw/tyre_wear/good/tyre_g01_view1.jpg,Good,tyre_g01,Michelin Primacy 4,Fleet Inspection 2026
+data/raw/tyre_wear/moderate/tyre_m01_view1.jpg,Moderate,tyre_m01,Continental PremiumContact 6,Fleet Inspection 2026
+data/raw/tyre_wear/worn/tyre_w01_view1.jpg,Worn,tyre_w01,Bridgestone Turanza T005,Fleet Inspection 2026
