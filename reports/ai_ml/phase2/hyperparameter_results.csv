@@ -1,0 +1,25 @@
+model,feature_config,fold,clf__max_depth,clf__max_features,clf__min_samples_leaf,clf__min_samples_split,clf__n_estimators,clf__C,clf__gamma,clf__kernel,clf__metric,clf__n_neighbors,clf__weights
+rf,25-D Baseline,1,,sqrt,1.0,2.0,100.0,,,,,,
+rf,25-D Baseline,2,,log2,1.0,2.0,50.0,,,,,,
+rf,25-D Baseline,3,,sqrt,1.0,2.0,50.0,,,,,,
+rf,25-D Baseline,4,,sqrt,1.0,2.0,50.0,,,,,,
+svm,25-D Baseline,1,,,,,,100.0,0.01,rbf,,,
+svm,25-D Baseline,2,,,,,,0.1,scale,linear,,,
+svm,25-D Baseline,3,,,,,,0.1,scale,linear,,,
+svm,25-D Baseline,4,,,,,,0.1,scale,linear,,,
+knn,25-D Baseline,1,,,,,,,,,manhattan,3.0,uniform
+knn,25-D Baseline,2,,,,,,,,,euclidean,1.0,uniform
+knn,25-D Baseline,3,,,,,,,,,euclidean,7.0,uniform
+knn,25-D Baseline,4,,,,,,,,,manhattan,5.0,uniform
+rf,31-D Enhanced,1,,sqrt,1.0,2.0,50.0,,,,,,
+rf,31-D Enhanced,2,,log2,1.0,2.0,100.0,,,,,,
+rf,31-D Enhanced,3,,sqrt,1.0,2.0,50.0,,,,,,
+rf,31-D Enhanced,4,,sqrt,1.0,2.0,50.0,,,,,,
+svm,31-D Enhanced,1,,,,,,0.1,scale,linear,,,
+svm,31-D Enhanced,2,,,,,,0.1,scale,linear,,,
+svm,31-D Enhanced,3,,,,,,0.1,scale,linear,,,
+svm,31-D Enhanced,4,,,,,,0.1,scale,linear,,,
+knn,31-D Enhanced,1,,,,,,,,,manhattan,1.0,uniform
+knn,31-D Enhanced,2,,,,,,,,,euclidean,5.0,distance
+knn,31-D Enhanced,3,,,,,,,,,euclidean,5.0,uniform
+knn,31-D Enhanced,4,,,,,,,,,manhattan,1.0,uniform

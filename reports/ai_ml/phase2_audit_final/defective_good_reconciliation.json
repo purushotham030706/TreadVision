@@ -1,0 +1,28 @@
+{
+  "disk_counts": {
+    "defective": 1028,
+    "good": 828,
+    "total": 1856
+  },
+  "manifest_counts": {
+    "defective": 1028,
+    "good": 828,
+    "total": 1856
+  },
+  "feature_cache_counts": {
+    "defective": 1028,
+    "good": 828,
+    "total": 1856
+  },
+  "duplicates_removed": {
+    "defective": 28,
+    "good": 0,
+    "total": 28
+  },
+  "canonical_counts": {
+    "defective": 1000,
+    "good": 828,
+    "total": 1828
+  },
+  "discrepancy_explanation": "The numbers Good: 1,079 and Defective: 777 in reports/ai_ml/phase2_preflight_audit.md were an accidental typographical error in the Markdown text. The raw dataset, manifest, feature cache, and all modeling code have always used Defective: 1,028 and Good: 828 (Total: 1,856), yielding Defective: 1,000 and Good: 828 (Total: 1,828) after removing 28 exact duplicate images from the defective partition."
+}

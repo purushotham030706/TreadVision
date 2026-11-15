@@ -1,0 +1,24 @@
+{
+  "synthetic_wear_dataset": {
+    "name": "TreadVision Synthetic CAD Dataset",
+    "samples": 36,
+    "target_type": "Progressive Tread Depth Wear Stages",
+    "classes": {
+      "good": 12,
+      "moderate": 12,
+      "worn": 12
+    },
+    "semantic_definition": "Controlled progressive tread loss modeled from 8.0 mm down to 0.0 mm."
+  },
+  "real_world_defect_dataset": {
+    "name": "Digital Images of Defective and Good Condition Tyres",
+    "samples": 1828,
+    "target_type": "Binary Operational Structural Flaws / Damage",
+    "classes": {
+      "defective": 1000,
+      "good": 828
+    },
+    "semantic_definition": "Acute mechanical damage (punctures, sidewall cuts, bead tears, carcass bulges) occurring independently of progressive groove wear stage."
+  },
+  "critical_distinction": "Permutation importance on Digital Images of Defective and Good Condition Tyres reflects sensitivity to structural rupture and laceration detection, NOT progressive wear stage classification. Sipe visibility frequency detects severed sipes and jagged cuts in defective tyres, and cannot be claimed as a validated real-world tread depth or wear stage predictor."
+}

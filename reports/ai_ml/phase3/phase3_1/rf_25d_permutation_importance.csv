@@ -1,0 +1,26 @@
+feature_name,feature_group,perm_importance_mean,perm_importance_std,rank
+texture_dissimilarity,GLCM Texture Descriptors,0.037053571428571436,0.053738133478898574,1
+texture_contrast,GLCM Texture Descriptors,0.023660714285714292,0.04732142857142859,2
+texture_energy,GLCM Texture Descriptors,0.02223214285714286,0.04446428571428571,3
+texture_homogeneity,GLCM Texture Descriptors,0.02196428571428572,0.04392857142857145,4
+texture_asm,GLCM Texture Descriptors,0.02196428571428572,0.04392857142857145,5
+edge_orient_std,Edge Descriptors,0.0,0.0,6
+edge_orient_mean,Edge Descriptors,0.0,0.0,7
+edge_vert_density,Edge Descriptors,0.0,0.0,8
+edge_total_density,Edge Descriptors,0.0,0.0,9
+edge_horiz_density,Edge Descriptors,0.0,0.0,10
+texture_correlation,GLCM Texture Descriptors,0.0,0.0,11
+shape_area_ratio,Morphological Shape Descriptors,0.0,0.0,12
+shape_perimeter_ratio,Morphological Shape Descriptors,0.0,0.0,13
+shape_aspect_ratio,Morphological Shape Descriptors,0.0,0.0,14
+shape_extent,Morphological Shape Descriptors,0.0,0.0,15
+shape_solidity,Morphological Shape Descriptors,0.0,0.0,16
+shape_circularity,Morphological Shape Descriptors,0.0,0.0,17
+shape_equiv_diameter,Morphological Shape Descriptors,0.0,0.0,18
+hu_moment_1,Hu Invariant Moments,0.0,0.0,19
+hu_moment_2,Hu Invariant Moments,0.0,0.0,20
+hu_moment_3,Hu Invariant Moments,0.0,0.0,21
+hu_moment_4,Hu Invariant Moments,0.0,0.0,22
+hu_moment_5,Hu Invariant Moments,0.0,0.0,23
+hu_moment_6,Hu Invariant Moments,0.0,0.0,24
+hu_moment_7,Hu Invariant Moments,0.0,0.0,25

@@ -1,0 +1,25 @@
+feature_config,model,fold,heldout_cad_pattern,train_samples,test_samples,accuracy,f1_macro
+25-D Baseline,rf,1,Primacy 4,27,9,1.0,1.0
+25-D Baseline,rf,2,PremiumContact 6,27,9,1.0,1.0
+25-D Baseline,rf,3,Turanza T005,27,9,1.0,1.0
+25-D Baseline,rf,4,EfficientGrip,27,9,1.0,1.0
+25-D Baseline,svm,1,Primacy 4,27,9,1.0,1.0
+25-D Baseline,svm,2,PremiumContact 6,27,9,1.0,1.0
+25-D Baseline,svm,3,Turanza T005,27,9,1.0,1.0
+25-D Baseline,svm,4,EfficientGrip,27,9,1.0,1.0
+25-D Baseline,knn,1,Primacy 4,27,9,1.0,1.0
+25-D Baseline,knn,2,PremiumContact 6,27,9,1.0,1.0
+25-D Baseline,knn,3,Turanza T005,27,9,1.0,1.0
+25-D Baseline,knn,4,EfficientGrip,27,9,1.0,1.0
+31-D Enhanced,rf,1,Primacy 4,27,9,1.0,1.0
+31-D Enhanced,rf,2,PremiumContact 6,27,9,1.0,1.0
+31-D Enhanced,rf,3,Turanza T005,27,9,0.7777777777777778,0.75
+31-D Enhanced,rf,4,EfficientGrip,27,9,1.0,1.0
+31-D Enhanced,svm,1,Primacy 4,27,9,1.0,1.0
+31-D Enhanced,svm,2,PremiumContact 6,27,9,1.0,1.0
+31-D Enhanced,svm,3,Turanza T005,27,9,1.0,1.0
+31-D Enhanced,svm,4,EfficientGrip,27,9,1.0,1.0
+31-D Enhanced,knn,1,Primacy 4,27,9,1.0,1.0
+31-D Enhanced,knn,2,PremiumContact 6,27,9,1.0,1.0
+31-D Enhanced,knn,3,Turanza T005,27,9,1.0,1.0
+31-D Enhanced,knn,4,EfficientGrip,27,9,1.0,1.0

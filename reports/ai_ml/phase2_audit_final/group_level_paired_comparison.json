@@ -1,0 +1,105 @@
+{
+  "entity_table": [
+    {
+      "tyre_id": "tyre_g01",
+      "label": "good",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_g02",
+      "label": "good",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_g03",
+      "label": "good",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_g04",
+      "label": "good",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_m01",
+      "label": "moderate",
+      "correct_25d": 0,
+      "correct_31d": 3,
+      "perfect_25d": false,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_m02",
+      "label": "moderate",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_m03",
+      "label": "moderate",
+      "correct_25d": 2,
+      "correct_31d": 3,
+      "perfect_25d": false,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_m04",
+      "label": "moderate",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_w01",
+      "label": "worn",
+      "correct_25d": 3,
+      "correct_31d": 2,
+      "perfect_25d": true,
+      "perfect_31d": false
+    },
+    {
+      "tyre_id": "tyre_w02",
+      "label": "worn",
+      "correct_25d": 2,
+      "correct_31d": 2,
+      "perfect_25d": false,
+      "perfect_31d": false
+    },
+    {
+      "tyre_id": "tyre_w03",
+      "label": "worn",
+      "correct_25d": 2,
+      "correct_31d": 3,
+      "perfect_25d": false,
+      "perfect_31d": true
+    },
+    {
+      "tyre_id": "tyre_w04",
+      "label": "worn",
+      "correct_25d": 3,
+      "correct_31d": 3,
+      "perfect_25d": true,
+      "perfect_31d": true
+    }
+  ],
+  "n_entities": 12,
+  "discordant_25d_only": 1,
+  "discordant_31d_only": 3,
+  "exact_binomial_pvalue_group_level": 0.625,
+  "is_significant_group_level": false
+}

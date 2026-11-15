@@ -1,0 +1,6 @@
+feature_group,feature_count,grouped_perm_importance_mean,grouped_perm_importance_std,sum_individual_perm_mean,sum_individual_perm_std,redundancy_ratio,group_nature
+GLCM Texture Descriptors,6,0.2620138888888889,0.07777666675996243,0.0630357142857143,0.1260714285714286,4.156594271325148,Synergistic
+Wear-Specific Descriptors,6,0.02080357142857143,0.04160714285714286,0.01428571428571429,0.02857142857142858,1.4562499999999998,Synergistic
+Edge Descriptors,5,0.0,0.0,0.0,0.0,1.0,Additive
+Morphological Shape Descriptors,7,0.0,0.0,0.0,0.0,1.0,Additive
+Hu Invariant Moments,7,0.0,0.0,0.0,0.0,1.0,Additive

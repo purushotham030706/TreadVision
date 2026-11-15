@@ -1,0 +1,342 @@
+{
+  "correct_good": {
+    "image_id": "synth_tyre_g03_view1",
+    "physical_tyre_id": "tyre_g03",
+    "cad_pattern": "Turanza T005",
+    "true_label": "good",
+    "predicted_label": "good",
+    "is_correct": true,
+    "target_explained_class": "good",
+    "base_value_E_fx": 0.33555555555555555,
+    "model_output_fx": 0.92,
+    "class_probabilities": [
+      0.92,
+      0.04,
+      0.04
+    ],
+    "all_shap_values": [
+      0.05616868969810146,
+      0.04484305046805047,
+      0.0040740740740740754,
+      0.03864923747276689,
+      0.03477668845315904,
+      0.02767701525054466,
+      0.053132741985683164,
+      0.020882342466901294,
+      0.01621527777777778,
+      0.021476034858387796,
+      0.012810206685013186,
+      0.0414932961488689,
+      0.037440216144937505,
+      0.03203703703703704,
+      0.0,
+      0.012165242165242165,
+      0.024775311834135363,
+      0.028560185185185185,
+      0.02347370059134765,
+      0.020427350427350426,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.02388888888888889,
+      0.05725563460876929
+    ],
+    "top_positive_contributions": [
+      {
+        "feature": "groove_wall_gradient",
+        "shap": 0.05725563460876929
+      },
+      {
+        "feature": "edge_total_density",
+        "shap": 0.05616868969810146
+      },
+      {
+        "feature": "texture_dissimilarity",
+        "shap": 0.053132741985683164
+      },
+      {
+        "feature": "edge_horiz_density",
+        "shap": 0.04484305046805047
+      },
+      {
+        "feature": "shape_area_ratio",
+        "shap": 0.0414932961488689
+      }
+    ],
+    "top_negative_contributions": [
+      {
+        "feature": "local_texture_contrast",
+        "shap": -0.02388888888888889
+      }
+    ]
+  },
+  "correct_moderate": {
+    "image_id": "synth_tyre_m03_view2",
+    "physical_tyre_id": "tyre_m03",
+    "cad_pattern": "Turanza T005",
+    "true_label": "moderate",
+    "predicted_label": "moderate",
+    "is_correct": true,
+    "target_explained_class": "moderate",
+    "base_value_E_fx": 0.3255555555555556,
+    "model_output_fx": 0.48,
+    "class_probabilities": [
+      0.05,
+      0.48,
+      0.47
+    ],
+    "all_shap_values": [
+      0.024591659606229322,
+      0.020400234025234026,
+      0.0035901027077497663,
+      0.010617441064744989,
+      0.0152817910790047,
+      0.02880678104575163,
+      0.0528439476272007,
+      0.044926788202910496,
+      0.007910676830919635,
+      0.015816849046015713,
+      0.018998910124103627,
+      -0.0808561088965501,
+      0.015018236101024773,
+      0.01627158592940184,
+      0.0,
+      0.0022612085769980507,
+      -0.027791898652465105,
+      -0.02130030644736527,
+      -0.06697160423998659,
+      0.008018319507290095,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.005828460038986356,
+      0.0,
+      0.0013904450669156554,
+      0.0,
+      0.017417250516092393,
+      0.04137367558423773
+    ],
+    "top_positive_contributions": [
+      {
+        "feature": "texture_dissimilarity",
+        "shap": 0.0528439476272007
+      },
+      {
+        "feature": "texture_homogeneity",
+        "shap": 0.044926788202910496
+      },
+      {
+        "feature": "groove_wall_gradient",
+        "shap": 0.04137367558423773
+      },
+      {
+        "feature": "texture_contrast",
+        "shap": 0.02880678104575163
+      },
+      {
+        "feature": "edge_total_density",
+        "shap": 0.024591659606229322
+      }
+    ],
+    "top_negative_contributions": [
+      {
+        "feature": "shape_area_ratio",
+        "shap": -0.0808561088965501
+      },
+      {
+        "feature": "hu_moment_1",
+        "shap": -0.06697160423998659
+      },
+      {
+        "feature": "shape_circularity",
+        "shap": -0.027791898652465105
+      },
+      {
+        "feature": "shape_equiv_diameter",
+        "shap": -0.02130030644736527
+      }
+    ]
+  },
+  "correct_worn": {
+    "image_id": "synth_tyre_w03_view1",
+    "physical_tyre_id": "tyre_w03",
+    "cad_pattern": "Turanza T005",
+    "true_label": "worn",
+    "predicted_label": "worn",
+    "is_correct": true,
+    "target_explained_class": "worn",
+    "base_value_E_fx": 0.33888888888888874,
+    "model_output_fx": 0.98,
+    "class_probabilities": [
+      0.01,
+      0.01,
+      0.98
+    ],
+    "all_shap_values": [
+      0.016438724769743288,
+      0.012825498575498577,
+      0.004002489884842827,
+      0.02585677825261159,
+      0.009571150097465887,
+      0.03763657407407407,
+      0.07318303260933838,
+      0.06474642488574375,
+      0.027312264236928847,
+      -0.002570145903479236,
+      0.03430199430199431,
+      0.1114497908137614,
+      0.005787944807552652,
+      0.015758592397072793,
+      0.0,
+      0.004462438146648673,
+      0.00942507202311124,
+      0.03852252866958749,
+      0.0782679005362829,
+      0.008961737472766886,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0026900584795321644,
+      0.0,
+      -0.0013904450669156552,
+      0.0,
+      0.021805074403400283,
+      0.04206563264354801
+    ],
+    "top_positive_contributions": [
+      {
+        "feature": "shape_area_ratio",
+        "shap": 0.1114497908137614
+      },
+      {
+        "feature": "hu_moment_1",
+        "shap": 0.0782679005362829
+      },
+      {
+        "feature": "texture_dissimilarity",
+        "shap": 0.07318303260933838
+      },
+      {
+        "feature": "texture_homogeneity",
+        "shap": 0.06474642488574375
+      },
+      {
+        "feature": "groove_wall_gradient",
+        "shap": 0.04206563264354801
+      }
+    ],
+    "top_negative_contributions": [
+      {
+        "feature": "texture_correlation",
+        "shap": -0.002570145903479236
+      },
+      {
+        "feature": "sipe_visibility_freq",
+        "shap": -0.0013904450669156552
+      }
+    ]
+  },
+  "misclassified_moderate": {
+    "image_id": "synth_tyre_m03_view1",
+    "physical_tyre_id": "tyre_m03",
+    "cad_pattern": "Turanza T005",
+    "true_label": "moderate",
+    "predicted_label": "worn",
+    "is_correct": false,
+    "target_explained_class": "worn",
+    "base_value_E_fx": 0.33888888888888874,
+    "model_output_fx": 0.51,
+    "class_probabilities": [
+      0.11,
+      0.38,
+      0.51
+    ],
+    "all_shap_values": [
+      0.010605391436409956,
+      0.010232905982905985,
+      0.0023358232181761598,
+      0.01888146961063628,
+      0.006423001949317738,
+      -0.017548611111111112,
+      -0.02969708434972596,
+      -0.054142464003145103,
+      -0.01616299164573445,
+      0.0036419753086419757,
+      -0.023105413105413107,
+      0.11182016118413178,
+      0.003794480755265069,
+      0.01132100666319076,
+      0.0,
+      0.0029809566651671916,
+      0.013320819622562544,
+      0.03333734348440231,
+      0.0782679005362829,
+      0.008961737472766886,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0026900584795321644,
+      0.0,
+      -0.0013904450669156552,
+      0.0,
+      0.027127580510220115,
+      -0.032584492486453266
+    ],
+    "top_positive_contributions": [
+      {
+        "feature": "shape_area_ratio",
+        "shap": 0.11182016118413178
+      },
+      {
+        "feature": "hu_moment_1",
+        "shap": 0.0782679005362829
+      },
+      {
+        "feature": "shape_equiv_diameter",
+        "shap": 0.03333734348440231
+      },
+      {
+        "feature": "local_texture_contrast",
+        "shap": 0.027127580510220115
+      },
+      {
+        "feature": "edge_orient_mean",
+        "shap": 0.01888146961063628
+      }
+    ],
+    "top_negative_contributions": [
+      {
+        "feature": "texture_homogeneity",
+        "shap": -0.054142464003145103
+      },
+      {
+        "feature": "groove_wall_gradient",
+        "shap": -0.032584492486453266
+      },
+      {
+        "feature": "texture_dissimilarity",
+        "shap": -0.02969708434972596
+      },
+      {
+        "feature": "texture_asm",
+        "shap": -0.023105413105413107
+      },
+      {
+        "feature": "texture_contrast",
+        "shap": -0.017548611111111112
+      }
+    ]
+  }
+}

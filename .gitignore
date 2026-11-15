@@ -64,3 +64,8 @@ data/database/*.db.bak
 # Evidence upload storage (keep folder via .gitkeep)
 data/raw/forensic/evidence_uploads/*
 !data/raw/forensic/evidence_uploads/.gitkeep
+
+# Public external datasets (large media files and archives)
+data/raw/tyre_wear_public/*
+!data/raw/tyre_wear_public/README.md
+!data/raw/tyre_wear_public/**/.gitkeep

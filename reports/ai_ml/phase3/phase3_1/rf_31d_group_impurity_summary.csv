@@ -1,0 +1,6 @@
+feature_group,feature_count,sum_importance,mean_importance_per_feature
+GLCM Texture Descriptors,6,0.37460144486039,0.062433574143398334
+Morphological Shape Descriptors,7,0.23433794012692763,0.03347684858956109
+Wear-Specific Descriptors,6,0.13990071780552285,0.023316786300920475
+Edge Descriptors,5,0.13702064468630717,0.027404128937261435
+Hu Invariant Moments,7,0.11413925252085241,0.016305607502978915

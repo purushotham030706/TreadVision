@@ -1,0 +1,32 @@
+feature_name,feature_group,mean_signed_shap,mean_abs_shap,feature_value_shap_correlation,rank
+edge_orient_mean,Edge Descriptors,-0.004391718106995887,0.03310570987654319,0.6520749190002904,1
+edge_total_density,Edge Descriptors,-0.0037765558898456473,0.032686251455314626,0.6263672270828645,2
+edge_horiz_density,Edge Descriptors,-0.004322462088665786,0.031273449629931144,0.7445687129012668,3
+texture_dissimilarity,GLCM Texture Descriptors,0.002257841711516748,0.031073186476236594,0.9393701665835945,4
+shape_aspect_ratio,Morphological Shape Descriptors,-0.004945193355119826,0.030742518458000485,0.6242754611184003,5
+hu_moment_1,Hu Invariant Moments,-0.0013891829853015514,0.027669069338803316,0.5257177701966421,6
+shape_circularity,Morphological Shape Descriptors,-0.0064466692026604894,0.027263979665940463,-0.7875783981252955,7
+edge_orient_std,Edge Descriptors,-0.0012375969881129824,0.025544238683127565,0.6244852134348305,8
+hu_moment_2,Hu Invariant Moments,-0.002546691991136437,0.022530864197530857,0.6045452525837312,9
+shape_perimeter_ratio,Morphological Shape Descriptors,0.00016193113047688302,0.022393261316872408,0.5985161871942569,10
+shape_area_ratio,Morphological Shape Descriptors,0.00043727464995094677,0.021029470159300453,0.9203002013055903,11
+groove_wall_gradient,Wear-Specific Descriptors,0.002498093696501275,0.020521288379482673,0.8898476284995626,12
+shape_equiv_diameter,Morphological Shape Descriptors,0.00026603799956196467,0.0197537600431119,0.9483395509303658,13
+texture_contrast,GLCM Texture Descriptors,7.74025659646539e-05,0.01868754538852577,0.917214346433609,14
+texture_correlation,GLCM Texture Descriptors,0.0007468646842535996,0.014635373439499257,-0.7936161167709116,15
+shape_solidity,Morphological Shape Descriptors,-0.0026234567901234564,0.013738425925925926,-0.478033414675338,16
+texture_homogeneity,GLCM Texture Descriptors,0.0027898820380187223,0.012200032929651095,-0.9385943178395253,17
+texture_asm,GLCM Texture Descriptors,0.004197086136273875,0.01117381615576706,-0.9260935335506651,18
+sipe_visibility_freq,Wear-Specific Descriptors,-0.0007767489711934141,0.011105967078189293,0.5555790866633541,19
+edge_vert_density,Edge Descriptors,-0.00043621399176954775,0.007377229080932784,0.5625475489493349,20
+texture_energy,GLCM Texture Descriptors,0.001784775175502297,0.004802607822964576,-0.9136525576275553,21
+local_texture_contrast,Wear-Specific Descriptors,-0.00010247720487371881,0.003883643992576456,0.9190764103185098,22
+shape_extent,Morphological Shape Descriptors,0.0,0.0,0.0,23
+hu_moment_5,Hu Invariant Moments,0.0,0.0,0.0,24
+hu_moment_4,Hu Invariant Moments,0.0,0.0,0.0,25
+hu_moment_3,Hu Invariant Moments,0.0,0.0,0.0,26
+hu_moment_6,Hu Invariant Moments,0.0,0.0,0.0,27
+groove_visibility_ratio,Wear-Specific Descriptors,0.0,0.0,0.0,28
+groove_to_land_contrast,Wear-Specific Descriptors,0.0,0.0,0.0,29
+hu_moment_7,Hu Invariant Moments,0.0,0.0,0.0,30
+local_groove_continuity,Wear-Specific Descriptors,0.0,0.0,0.0,31

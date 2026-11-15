@@ -1,0 +1,24 @@
+{
+  "knn_paired_contingency": {
+    "both_correct": 28,
+    "only_25d_correct": 2,
+    "only_31d_correct": 6,
+    "both_wrong": 0
+  },
+  "mcnemar_exact_binomial_pvalue": 0.2890625,
+  "is_statistically_significant_alpha_005": false,
+  "fold_accs_25d": [
+    0.8888888888888888,
+    0.5555555555555556,
+    1.0,
+    0.8888888888888888
+  ],
+  "fold_accs_31d": [
+    1.0,
+    0.8888888888888888,
+    1.0,
+    0.8888888888888888
+  ],
+  "paired_t_statistic": 1.4142135623730954,
+  "paired_t_pvalue": 0.25221549635550455
+}
