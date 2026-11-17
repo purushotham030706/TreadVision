@@ -72,3 +72,11 @@ data/raw/forensic/evidence_uploads/*
 data/raw/tyre_wear_public/*
 !data/raw/tyre_wear_public/README.md
 !data/raw/tyre_wear_public/**/.gitkeep
+
+# Academic Reports & Presentations (Keep private / off GitHub)
+ip/
+ai/
+dbms/
+presentation/
+_backup_superseded_submissions/
+final_submission/
