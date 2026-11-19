@@ -14,6 +14,7 @@ DATABASE_PATH = DATABASE_DIR / "treadvision.db"
 # Dataset Paths
 RAW_DATA_DIR = DATA_DIR / "raw"
 WEAR_DATA_DIR = RAW_DATA_DIR / "tyre_wear"
+WEAR_DATA_UNBIASED_DIR = RAW_DATA_DIR / "tyre_wear_unbiased"
 FORENSIC_IMPRESSIONS_DIR = RAW_DATA_DIR / "forensic" / "impressions"
 REFERENCE_PATTERNS_DIR = RAW_DATA_DIR / "forensic" / "reference_patterns"
 EVIDENCE_UPLOADS_DIR = RAW_DATA_DIR / "forensic" / "evidence_uploads"

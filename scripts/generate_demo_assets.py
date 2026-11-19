@@ -5,6 +5,7 @@ and calibrated physical-tyre-grouped wear datasets.
 """
 import sys
 from pathlib import Path
+from typing import Optional
 import cv2
 import numpy as np
 
@@ -13,8 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.config import (
     REFERENCE_PATTERNS_DIR,
     FORENSIC_IMPRESSIONS_DIR,
-    WEAR_DATA_DIR
+    WEAR_DATA_DIR,
+    WEAR_DATA_UNBIASED_DIR
 )
+
+# Standardized rendering constants across ALL wear classes
+BASE_CANVAS_INTENSITY = 135
+BASE_NOISE_SIGMA = 3.0
 
 
 def create_base_tread_canvas(h=512, w=512, bg_intensity=135):
@@ -31,7 +37,7 @@ def render_primacy4_pattern(wear_level: float = 0.0) -> np.ndarray:
     4 longitudinal grooves, lateral curved sipes, outside shoulder blocks.
     wear_level: 0.0 (fresh/new) to 1.0 (completely bald/worn).
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [110, 200, 310, 410]
@@ -56,7 +62,7 @@ def render_primacy4_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.line(sipe_canvas, (420, y + 10), (500, y + 25), color=int(sipe_depth + (1.0 - rib_factors[4]) * 15), thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -68,7 +74,7 @@ def render_premiumcontact6_pattern(wear_level: float = 0.0) -> np.ndarray:
     Renders Continental PremiumContact 6 style asymmetric tread:
     3 wide longitudinal channels, macro-block shoulder, asymmetric chevron ribs.
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [140, 260, 380]
@@ -91,7 +97,7 @@ def render_premiumcontact6_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.line(sipe_canvas, (395, y + 5), (500, y + 30), color=sipe_depth, thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -103,7 +109,7 @@ def render_turanza_pattern(wear_level: float = 0.0) -> np.ndarray:
     Renders Bridgestone Turanza T005 style tread:
     4 ribs, high-angle shoulder siping, continuous center rib.
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [120, 215, 305, 400]
@@ -125,7 +131,7 @@ def render_turanza_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.line(sipe_canvas, (410, y + 25), (495, y), color=sipe_depth, thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -137,7 +143,7 @@ def render_efficientgrip_pattern(wear_level: float = 0.0) -> np.ndarray:
     Renders Goodyear EfficientGrip Performance 2 style tread:
     Curved lateral hydro-channels and 4 circumferential ribs.
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [105, 205, 315, 415]
@@ -159,7 +165,7 @@ def render_efficientgrip_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.line(sipe_canvas, (220, y + 20), (305, y + 5), color=sipe_depth, thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -171,7 +177,7 @@ def render_cinturato_pattern(wear_level: float = 0.0) -> np.ndarray:
     Renders Pirelli Cinturato P7 style tread:
     4 wide longitudinal grooves with compact center blocks.
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [115, 210, 310, 405]
@@ -194,7 +200,7 @@ def render_cinturato_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.line(sipe_canvas, (420, y + 15), (500, y + 5), color=sipe_depth, thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -206,7 +212,7 @@ def render_ventus_pattern(wear_level: float = 0.0) -> np.ndarray:
     Renders Hankook Ventus Prime 4 style tread:
     Chamfered groove edges, 3D zigzag lateral siping.
     """
-    bg_intensity = int(138 - wear_level * 10)
+    bg_intensity = BASE_CANVAS_INTENSITY
     img = create_base_tread_canvas(512, 512, bg_intensity=bg_intensity)
     groove_depth = int(20 + wear_level * 36)
     groove_positions = [110, 205, 305, 410]
@@ -234,7 +240,7 @@ def render_ventus_pattern(wear_level: float = 0.0) -> np.ndarray:
             cv2.polylines(sipe_canvas, [pts5], False, color=sipe_depth, thickness=thick, lineType=cv2.LINE_AA)
         img = cv2.addWeighted(sipe_canvas, sipe_alpha, img, 1.0 - sipe_alpha, 0)
 
-    noise_sigma = max(1.8, 4.5 * (1.0 - wear_level * 0.60))
+    noise_sigma = BASE_NOISE_SIGMA
     noise = np.random.normal(0, noise_sigma, img.shape).astype(np.float32)
     img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
     img = cv2.GaussianBlur(img, (3, 3), 0.35)
@@ -299,15 +305,19 @@ def make_forensic_impression(
     return impr
 
 
-def generate_all_demo_assets():
+def generate_all_demo_assets(wear_output_dir: Optional[Path] = None, seed: int = 42):
     """
-    Generate all reference patterns, forensic impressions, and wear datasets.
+    Generate reference patterns, forensic impressions, and unbiased wear dataset.
+    Wear dataset is written to WEAR_DATA_UNBIASED_DIR by default, preserving original data.
     """
+    np.random.seed(seed)
+    wear_dir = wear_output_dir or WEAR_DATA_UNBIASED_DIR
+
     REFERENCE_PATTERNS_DIR.mkdir(parents=True, exist_ok=True)
     FORENSIC_IMPRESSIONS_DIR.mkdir(parents=True, exist_ok=True)
-    (WEAR_DATA_DIR / "good").mkdir(parents=True, exist_ok=True)
-    (WEAR_DATA_DIR / "moderate").mkdir(parents=True, exist_ok=True)
-    (WEAR_DATA_DIR / "worn").mkdir(parents=True, exist_ok=True)
+    (wear_dir / "good").mkdir(parents=True, exist_ok=True)
+    (wear_dir / "moderate").mkdir(parents=True, exist_ok=True)
+    (wear_dir / "worn").mkdir(parents=True, exist_ok=True)
 
     print("Generating reference tread patterns...")
     pattern_generators = {
@@ -342,13 +352,7 @@ def generate_all_demo_assets():
         cv2.imwrite(str(save_path), impr)
         print(f"  [+] Forensic Impression: {save_path.name}")
 
-    print("\nGenerating calibrated physical-tyre grouped wear dataset...")
-    # Generate images grouped by physical tyre id to ensure anti-leakage grouping!
-    # Physical tyres:
-    # Good: tyre_g01, tyre_g02, tyre_g03, tyre_g04 (wear 0.0 - 0.20)
-    # Moderate: tyre_m01, tyre_m02, tyre_m03, tyre_m04 (wear 0.40 - 0.60)
-    # Worn: tyre_w01, tyre_w02, tyre_w03, tyre_w04 (wear 0.80 - 0.95)
-
+    print(f"\nGenerating unbiased physical-tyre grouped wear dataset in {wear_dir}...")
     tyre_types = [
         render_primacy4_pattern,
         render_premiumcontact6_pattern,
@@ -356,56 +360,69 @@ def generate_all_demo_assets():
         render_efficientgrip_pattern
     ]
 
-    # Generate Good class (wear 0.08 - 0.20: near-new tread, intact sipes & deep channels)
+    # Pre-generate stratified quantile pools for nuisance parameters:
+    # Guarantees that the empirical distributions of nuisance features across all 3 classes
+    # are mathematically balanced and identical, preventing any 1-D shortcut exploitation.
+    stds_pool = np.linspace(20.0, 28.0, 12)
+    means_pool = np.linspace(124.0, 136.0, 12)
+    qualities_pool = np.linspace(72, 94, 12).astype(int)
+    noise_pool = np.linspace(2.0, 4.5, 12)
+
+    def render_and_save_tyre(tyre_id, gen_fn, wear_range, class_dir, nuisance_tuples):
+        for angle_idx, rot in enumerate([0.0, 3.5, -3.5]):
+            wear = np.random.uniform(wear_range[0], wear_range[1])
+            base = gen_fn(wear_level=wear)
+            if abs(rot) > 0.1:
+                M = cv2.getRotationMatrix2D((256, 256), rot, 1.0)
+                base = cv2.warpAffine(base, M, (512, 512), borderMode=cv2.BORDER_REFLECT)
+
+            target_mean, target_std, sensor_noise_sigma, quality = nuisance_tuples[angle_idx]
+
+            # Add sensor noise and blur (sampled from identical shared distributions)
+            sensor_noise = np.random.normal(0, sensor_noise_sigma, base.shape).astype(np.float32)
+            base_f = np.clip(base.astype(np.float32) + sensor_noise, 0, 255)
+            base_f = cv2.GaussianBlur(base_f, (3, 3), 0.35)
+
+            # Standardize whole-image mean and std to the sampled target distributions
+            curr_mean = float(np.mean(base_f))
+            curr_std = max(1e-5, float(np.std(base_f)))
+            final_f = (base_f - curr_mean) * (target_std / curr_std) + target_mean
+            final_img = np.clip(final_f, 0, 255).astype(np.uint8)
+
+            fname = f"{tyre_id}_view{angle_idx + 1}.jpg"
+            cv2.imwrite(str(class_dir / fname), final_img, [cv2.IMWRITE_JPEG_QUALITY, int(quality)])
+
+    def get_class_nuisance_tuples():
+        p_means = np.random.permutation(means_pool)
+        p_stds = np.random.permutation(stds_pool)
+        p_noise = np.random.permutation(noise_pool)
+        p_quals = np.random.permutation(qualities_pool)
+        tuples = list(zip(p_means, p_stds, p_noise, p_quals))
+        # Group into 4 tyres x 3 views
+        return [tuples[i*3:(i+1)*3] for i in range(4)]
+
+    # Good class (wear 0.08 - 0.20: near-new tread, intact sipes & deep channels)
+    good_nuisance = get_class_nuisance_tuples()
     for i in range(1, 5):
         tyre_id = f"tyre_g0{i}"
         gen = tyre_types[(i - 1) % len(tyre_types)]
-        for angle_idx, rot in enumerate([0.0, 3.5, -3.5]):
-            wear = np.random.uniform(0.08, 0.20)
-            base = gen(wear_level=wear)
-            if abs(rot) > 0.1:
-                M = cv2.getRotationMatrix2D((256, 256), rot, 1.0)
-                base = cv2.warpAffine(base, M, (512, 512), borderMode=cv2.BORDER_REFLECT)
-            # Realistic sensor noise and lighting variation (standardized across classes)
-            gain = np.random.uniform(0.95, 1.05)
-            noise = np.random.normal(0, np.random.uniform(2.0, 4.0), base.shape).astype(np.float32)
-            final_img = np.clip(base.astype(np.float32) * gain + noise, 0, 255).astype(np.uint8)
-            fname = f"{tyre_id}_view{angle_idx + 1}.jpg"
-            cv2.imwrite(str(WEAR_DATA_DIR / "good" / fname), final_img)
+        render_and_save_tyre(tyre_id, gen, (0.08, 0.20), wear_dir / "good", good_nuisance[i - 1])
 
-    # Generate Moderate class (wear 0.42 - 0.56: mid-life tread, thinned sipes, degraded relief)
+    # Moderate class (wear 0.42 - 0.56: mid-life tread, thinned sipes, degraded relief)
+    mod_nuisance = get_class_nuisance_tuples()
     for i in range(1, 5):
         tyre_id = f"tyre_m0{i}"
         gen = tyre_types[(i - 1) % len(tyre_types)]
-        for angle_idx, rot in enumerate([0.0, 3.5, -3.5]):
-            wear = np.random.uniform(0.42, 0.56)
-            base = gen(wear_level=wear)
-            if abs(rot) > 0.1:
-                M = cv2.getRotationMatrix2D((256, 256), rot, 1.0)
-                base = cv2.warpAffine(base, M, (512, 512), borderMode=cv2.BORDER_REFLECT)
-            gain = np.random.uniform(0.95, 1.05)
-            noise = np.random.normal(0, np.random.uniform(2.0, 4.0), base.shape).astype(np.float32)
-            final_img = np.clip(base.astype(np.float32) * gain + noise, 0, 255).astype(np.uint8)
-            fname = f"{tyre_id}_view{angle_idx + 1}.jpg"
-            cv2.imwrite(str(WEAR_DATA_DIR / "moderate" / fname), final_img)
+        render_and_save_tyre(tyre_id, gen, (0.42, 0.56), wear_dir / "moderate", mod_nuisance[i - 1])
 
-    # Generate Worn class (wear 0.80 - 0.92: legal-limit/worn tread, vanished sipes, shallow grooves)
+    # Worn class (wear 0.80 - 0.92: legal-limit/worn tread, vanished sipes, shallow grooves)
+    worn_nuisance = get_class_nuisance_tuples()
     for i in range(1, 5):
         tyre_id = f"tyre_w0{i}"
         gen = tyre_types[(i - 1) % len(tyre_types)]
-        for angle_idx, rot in enumerate([0.0, 3.5, -3.5]):
-            wear = np.random.uniform(0.80, 0.92)
-            base = gen(wear_level=wear)
-            if abs(rot) > 0.1:
-                M = cv2.getRotationMatrix2D((256, 256), rot, 1.0)
-                base = cv2.warpAffine(base, M, (512, 512), borderMode=cv2.BORDER_REFLECT)
-            gain = np.random.uniform(0.95, 1.05)
-            noise = np.random.normal(0, np.random.uniform(2.0, 4.0), base.shape).astype(np.float32)
-            final_img = np.clip(base.astype(np.float32) * gain + noise, 0, 255).astype(np.uint8)
-            fname = f"{tyre_id}_view{angle_idx + 1}.jpg"
-            cv2.imwrite(str(WEAR_DATA_DIR / "worn" / fname), final_img)
+        render_and_save_tyre(tyre_id, gen, (0.80, 0.92), wear_dir / "worn", worn_nuisance[i - 1])
 
-    print("  [+] Wear dataset generated successfully with physical tyre grouping.")
+    print(f"  [+] Unbiased wear dataset generated successfully at {wear_dir}.")
     print("Done generating all demo assets.")
 
 

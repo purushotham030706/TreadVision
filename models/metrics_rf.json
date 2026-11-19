@@ -1,169 +1,119 @@
 {
-  "model_type": "rf",
-  "feature_dimension": 31,
-  "feature_names": [
-    "edge_total_density",
-    "edge_horiz_density",
-    "edge_vert_density",
-    "edge_orient_mean",
-    "edge_orient_std",
-    "texture_contrast",
-    "texture_dissimilarity",
-    "texture_homogeneity",
-    "texture_energy",
-    "texture_correlation",
-    "texture_asm",
-    "shape_area_ratio",
-    "shape_perimeter_ratio",
-    "shape_aspect_ratio",
-    "shape_extent",
-    "shape_solidity",
-    "shape_circularity",
-    "shape_equiv_diameter",
-    "hu_moment_1",
-    "hu_moment_2",
-    "hu_moment_3",
-    "hu_moment_4",
-    "hu_moment_5",
-    "hu_moment_6",
-    "hu_moment_7",
-    "groove_to_land_contrast",
-    "groove_visibility_ratio",
-    "sipe_visibility_freq",
-    "local_groove_continuity",
-    "local_texture_contrast",
-    "groove_wall_gradient"
-  ],
-  "accuracy": 1.0,
-  "precision": 1.0,
-  "recall": 1.0,
-  "f1_score": 1.0,
-  "confusion_matrix": [
-    [
-      3,
-      0,
-      0
-    ],
-    [
-      0,
-      3,
-      0
-    ],
-    [
-      0,
-      0,
-      3
-    ]
-  ],
-  "cv_scores": [
-    0.8889,
-    1.0,
-    1.0
-  ],
-  "cv_mean": 0.963,
-  "cv_fold_details": [
-    {
-      "fold": 1,
-      "validation_tyres": [
-        "tyre_g01",
-        "tyre_m03",
-        "tyre_w02"
-      ],
-      "validation_class_distribution": {
-        "good": 3,
-        "moderate": 3,
-        "worn": 3
-      },
-      "accuracy": 0.8889
-    },
-    {
-      "fold": 2,
-      "validation_tyres": [
-        "tyre_g02",
-        "tyre_m01",
-        "tyre_w04"
-      ],
-      "validation_class_distribution": {
-        "good": 3,
-        "moderate": 3,
-        "worn": 3
-      },
-      "accuracy": 1.0
-    },
-    {
-      "fold": 3,
-      "validation_tyres": [
-        "tyre_g03",
-        "tyre_m04",
-        "tyre_w01"
-      ],
-      "validation_class_distribution": {
-        "good": 3,
-        "moderate": 3,
-        "worn": 3
-      },
-      "accuracy": 1.0
-    }
-  ],
-  "train_samples": 27,
-  "test_samples": 9,
-  "train_physical_tyres": [
-    "tyre_g01",
-    "tyre_g02",
-    "tyre_g03",
-    "tyre_m01",
-    "tyre_m03",
-    "tyre_m04",
-    "tyre_w01",
-    "tyre_w02",
-    "tyre_w04"
-  ],
-  "test_physical_tyres": [
-    "tyre_g04",
-    "tyre_m02",
-    "tyre_w03"
-  ],
-  "leakage_check_passed": true,
-  "evaluation_protocol": "Production 4-fold StratifiedGroupKFold outer split (27 train views across 9 physical tyres, 9 test views across 3 physical tyres) with 3-fold inner group-aware CV. Evaluated separately from earlier exploratory experimental runs.",
-  "probability_interpretation": "Random Forest tree ensemble vote fractions (not empirically calibrated probabilities)",
-  "validation_type": "Calibrated prototype validation",
-  "dataset_limitation": "Current classifier validation is based on controlled reference images. Real-world performance requires validation against independently collected tyre photographs across manufacturers, lighting conditions, cameras, angles and tread conditions.",
-  "classification_report": {
-    "good": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "moderate": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "worn": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "accuracy": 1.0,
-    "macro avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 9.0
-    },
-    "weighted avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 9.0
-    }
-  },
+  "dataset_name": "tyre_wear_unbiased",
+  "dataset_path": "C:\\Users\\puru\\Desktop\\IP-Event\\data\\raw\\tyre_wear_unbiased",
+  "total_samples": 36,
   "classes": [
     "good",
     "moderate",
     "worn"
-  ]
+  ],
+  "class_distribution": {
+    "good": 12,
+    "moderate": 12,
+    "worn": 12
+  },
+  "majority_class_baseline": 0.3333,
+  "primary_test_split": {
+    "n_train": 27,
+    "n_test": 9,
+    "test_correct": 9,
+    "test_accuracy": 1.0,
+    "test_accuracy_wilson_ci_95": [
+      0.7009,
+      1.0
+    ],
+    "majority_baseline": 0.3333,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        3
+      ]
+    ],
+    "pattern_leakage_note": "Primary test split partitions by physical tyre ID, but pattern families are represented in both train and test. True pattern holdout is measured by LOCPO."
+  },
+  "permutation_test": {
+    "n_permutations": 500,
+    "empirical_p_value": 0.004,
+    "permuted_mean_accuracy": 0.3442,
+    "permuted_std_accuracy": 0.2261,
+    "permuted_max_accuracy": 1.0,
+    "statistically_significant": true
+  },
+  "repeated_grouped_cv": {
+    "repeats": 5,
+    "n_splits_per_repeat": 4,
+    "total_folds": 20,
+    "mean_accuracy": 0.8778,
+    "std_accuracy": 0.1753,
+    "min_accuracy": 0.4444,
+    "max_accuracy": 1.0,
+    "pooled_accuracy": 0.8778,
+    "pooled_wilson_ci_95": [
+      0.8219,
+      0.9179
+    ]
+  },
+  "leave_one_pattern_out_cv": {
+    "total_patterns": 4,
+    "total_samples": 36,
+    "total_correct": 34,
+    "locpo_accuracy": 0.9444,
+    "locpo_wilson_ci_95": [
+      0.8186,
+      0.9846
+    ],
+    "per_pattern_breakdown": {
+      "bridgestone_turanza_t005": {
+        "n_samples": 9,
+        "correct": 7,
+        "accuracy": 0.7778,
+        "wilson_ci_95": [
+          0.4526,
+          0.9368
+        ]
+      },
+      "continental_premiumcontact_6": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      },
+      "goodyear_efficientgrip_2": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      },
+      "michelin_primacy_4": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      }
+    }
+  },
+  "evaluation_protocol": "Standardized pipeline on unbiased dataset with balanced nuisance distributions. All metrics computed with Wilson score 95% confidence intervals."
 }

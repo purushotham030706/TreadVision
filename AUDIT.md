@@ -221,7 +221,51 @@ An empirical analysis was run on all 36 raw synthetic images in `data/raw/tyre_w
 
 ---
 
-## Action Plan for Phases 1–4
+## Phase 1 Execution & Verification Results
+
+**Executed:** November 2026  
+**Artifacts Generated:**  
+- `scripts/legacy_generate_demo_assets.py` (preserved legacy generator)
+- `scripts/generate_demo_assets.py` (debiased generator with balanced nuisance distributions)
+- `data/raw/tyre_wear_unbiased/` (new debiased dataset directory, 36 images)
+- `tests/test_nuisance_shortcuts.py` (8 automated tests checking 1-D classifiers on nuisance features)
+- `scripts/evaluate.py` (standalone evaluation suite with statistical bounds)
+- `results/metrics.json` (verified evaluation results)
+
+### 1. Nuisance Feature Decoupling Verification
+
+All 4 image-level nuisance features were benchmarked using 1-D Decision Trees under both 4-fold StratifiedGroupKFold cross-validation (grouped by physical tyre ID) and Leave-One-Pattern-Out (LOCPO, grouped by tread pattern). The threshold for shortcut detection is **majority-class baseline + 10 points ($0.3333 + 0.1000 = 0.4333$)**.
+
+| Nuisance Feature | Grouped CV Score | LOCPO Score | Threshold | Shortcut Status |
+|---|---|---|---|---|
+| **Image Mean** | 0.2500 | 0.2500 | $\le 0.4333$ | **PASSED (No Shortcut)** |
+| **Image Standard Deviation** | 0.2222 | 0.2222 | $\le 0.4333$ | **PASSED (No Shortcut)** |
+| **JPEG File Size (bytes)** | 0.2778 | 0.2778 | $\le 0.4333$ | **PASSED (No Shortcut)** |
+| **Grayscale Mean Brightness** | 0.2500 | 0.2500 | $\le 0.4333$ | **PASSED (No Shortcut)** |
+
+All 8 tests in `tests/test_nuisance_shortcuts.py` pass. Every nuisance feature scores below the majority baseline ($0.3333$), confirming that the shortcut learning vulnerability is completely eliminated.
+
+### 2. Model Performance on Debiased Benchmark (`results/metrics.json`)
+
+| Evaluation Protocol | Sample Size ($n$) | Metric Value | Wilson 95% Confidence Interval | Statistical Notes |
+|---|---|---|---|---|
+| **Primary Test Split Accuracy** | $n_{\text{test}}=9$ ($n_{\text{train}}=27$) | **100.0%** (9/9) | **$[70.09\%, 100.00\%]$** | High uncertainty due to $n=9$. Pattern leakage present (test patterns exist in train set). |
+| **Primary Test Weighted F1** | $n_{\text{test}}=9$ | **1.0000** | N/A | Balanced 3-class test set (3 Good, 3 Moderate, 3 Worn). |
+| **Majority-Class Baseline** | $N=36$ ($n_{\text{test}}=9$) | **33.33%** | N/A | Random guessing baseline on 3 balanced classes. |
+| **Label-Permutation Test ($p$-value)** | $B=500$ permutations | **$p = 0.0040$** | N/A | Statistically significant ($p < 0.01$). Model outperforms shuffled labels (permuted mean accuracy $34.42\%$). |
+| **Repeated Grouped CV Accuracy** | 5 repeats $\times$ 4 folds (20 folds) | **$87.78\% \pm 17.53\%$** | **$[82.19\%, 91.79\%]$** (pooled) | Fold accuracy ranges from $44.44\%$ to $100.0\%$, demonstrating fold-assignment sensitivity on small $n$. |
+| **Leave-One-Pattern-Out (LOCPO)** | $N=36$ (4 pattern folds) | **$94.44\%$** (34/36) | **$[81.86\%, 98.46\%]$** | Measures generalisation to unseen tread pattern geometry. |
+
+#### Per-Pattern LOCPO Generalisation Breakdown:
+- **Michelin Primacy 4:** 9/9 correct ($100.0\%$), Wilson 95% CI: $[70.09\%, 100.00\%]$
+- **Continental PremiumContact 6:** 9/9 correct ($100.0\%$), Wilson 95% CI: $[70.09\%, 100.00\%]$
+- **Goodyear EfficientGrip 2:** 9/9 correct ($100.0\%$), Wilson 95% CI: $[70.09\%, 100.00\%]$
+- **Bridgestone Turanza T005:** 7/9 correct (**$77.78\%$**), Wilson 95% CI: **$[45.26\%, 93.68\%]$**
+  *(2 classification errors: holding out Bridgestone Turanza reduces generalisation accuracy, with confidence interval lower bound dipping to $45.26\%$.)*
+
+---
+
+## Action Plan for Remaining Phases
 
 ### Phase 1: Evaluation Honesty & Statistical Rigour
 1. Create standalone script `scripts/evaluate.py` to evaluate models without hardcoded assumptions.
