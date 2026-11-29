@@ -946,10 +946,10 @@ def test_forensic_matcher_invalid_inputs():
     assert "could not read image" in res_missing.error_message.lower()
 
 
-def test_forensic_view_apptest_rendering():
+def test_forensic_view_apptest_rendering(isolated_app_db):
     """
     Regression Test: Verify Streamlit forensic workstation renders cleanly
-    with zero uncaught exceptions in Streamlit AppTest.
+    with zero uncaught exceptions in Streamlit AppTest against an isolated DB.
     """
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(BASE_DIR / "app" / "main.py"))

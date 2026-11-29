@@ -34,8 +34,13 @@ def render_forensic_notice():
 
 
 def render_feature_table(features_dict: Dict[str, Any]):
-    """Format and display edge, texture, and shape features in clean technical tables."""
-    tab_edge, tab_tex, tab_shape = st.tabs(["Edge Features", "GLCM Texture", "Shape Features"])
+    """Format and display 31-D edge, texture, shape, Hu moment, and wear-relief features in clean technical tables."""
+    tab_edge, tab_tex, tab_shape, tab_wear = st.tabs([
+        "Edge Features (5)",
+        "GLCM Texture (6)",
+        "Shape & Hu Moments (14)",
+        "Wear-Specific Relief (6)",
+    ])
 
     with tab_edge:
         edge_data = features_dict.get("edge", {})
@@ -69,7 +74,8 @@ def render_feature_table(features_dict: Dict[str, Any]):
             {"Shape Property": "Solidity", "Value": f"{shape_data.get('solidity', 0):.4f}", "Description": "Ratio of contour area to its convex hull"},
             {"Shape Property": "Extent", "Value": f"{shape_data.get('extent', 0):.4f}", "Description": "Ratio of contour area to bounding box area"},
             {"Shape Property": "Circularity", "Value": f"{shape_data.get('circularity', 0):.4f}", "Description": "Compactness of discrete tread lugs (4π·Area / Perimeter²)"},
-            {"Shape Property": "Block Count", "Value": str(shape_data.get('block_count', 0)), "Description": "Discrete segmented tread components detected"}
+            {"Shape Property": "Equivalent Diameter Ratio", "Value": f"{shape_data.get('equivalent_diameter_ratio', 0):.4f}", "Description": "Normalized circular equivalent diameter of dominant tread block"},
+            {"Shape Property": "Block Count (Diagnostic)", "Value": str(shape_data.get('block_count', 0)), "Description": "Discrete segmented tread components detected (diagnostic; excluded from 31-D ML vector)"}
         ])
         st.dataframe(df_shape, use_container_width=True, hide_index=True)
 
@@ -81,3 +87,15 @@ def render_feature_table(features_dict: Dict[str, Any]):
                     for i, val in enumerate(hu_vals)
                 ])
                 st.dataframe(hu_df, use_container_width=True, hide_index=True)
+
+    with tab_wear:
+        wear_data = features_dict.get("wear", {})
+        df_wear = pd.DataFrame([
+            {"Wear Descriptor": "Groove-to-Land Contrast", "Value": f"{wear_data.get('groove_to_land_contrast', 0):.4f}", "Physical Meaning": "Signed intensity separation between tread ribs and recessed grooves"},
+            {"Wear Descriptor": "Groove Visibility Ratio", "Value": f"{wear_data.get('groove_visibility_ratio', 0):.4f}", "Physical Meaning": "Area fraction exhibiting detectable void relief below block threshold"},
+            {"Wear Descriptor": "Sipe Visibility Frequency", "Value": f"{wear_data.get('sipe_visibility_freq', 0):.4f}", "Physical Meaning": "Spatial prevalence of narrow transverse sipe incisions across tread blocks"},
+            {"Wear Descriptor": "Local Groove Continuity", "Value": f"{wear_data.get('local_groove_continuity', 0):.4f}", "Physical Meaning": "Normalized vertical projection coherence of longitudinal drainage channels"},
+            {"Wear Descriptor": "Local Texture Contrast", "Value": f"{wear_data.get('local_texture_contrast', 0):.4f}", "Physical Meaning": "Local window variance separating patterned lug topography from smoothed slicks"},
+            {"Wear Descriptor": "Groove Wall Gradient", "Value": f"{wear_data.get('groove_wall_gradient', 0):.4f}", "Physical Meaning": "Mean gradient transition magnitude along Otsu tread block boundaries"}
+        ])
+        st.dataframe(df_wear, use_container_width=True, hide_index=True)

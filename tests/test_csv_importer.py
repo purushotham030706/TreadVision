@@ -279,8 +279,8 @@ def test_candidate_model_training_on_imported_data(isolated_db_session, tmp_path
     prod_model_path = BASE_DIR / "models" / "wear_classifier_rf.joblib"
     prod_mtime_before = prod_model_path.stat().st_mtime if prod_model_path.exists() else None
 
-    trainer = ModelTrainer()
-    cand_res = trainer.train_candidate_model("rf")
+    trainer = ModelTrainer(models_dir=tmp_path)
+    cand_res = trainer.train_candidate_model("rf", session=isolated_db_session)
 
     assert cand_res["success"] is True
     assert cand_res["total_samples"] >= 36
@@ -291,8 +291,8 @@ def test_candidate_model_training_on_imported_data(isolated_db_session, tmp_path
     if prod_mtime_before is not None:
         assert prod_model_path.stat().st_mtime == prod_mtime_before
 
-    # Verify candidate model artifact was generated
-    cand_model_path = BASE_DIR / "models" / "candidate_wear_classifier_rf.joblib"
+    # Verify candidate model artifact was generated strictly in isolated tmp_path
+    cand_model_path = tmp_path / "candidate_wear_classifier_rf.joblib"
     assert cand_model_path.exists()
 
 
@@ -308,14 +308,14 @@ def test_downloadable_error_report_csv():
     assert "5,feat_002" in csv_text
 
 
-def test_streamlit_apptest_csv_import_workflow():
+def test_streamlit_apptest_csv_import_workflow(isolated_app_db):
     """
-    End-to-end UI verification using Streamlit AppTest:
+    End-to-end UI verification using Streamlit AppTest on an isolated temporary SQLite DB:
     Uploads valid CSV, validates preview, executes import, inspects dataset statistics,
-    refreshes page, and confirms persistent storage in SQLite.
+    refreshes page, and confirms persistent storage without mutating treadvision.db.
     """
     from streamlit.testing.v1 import AppTest
-    from app.database.connection import SessionLocal
+    _, IsoSession = isolated_app_db
 
     headers = ["sample_id", "label", "physical_tyre_id", "pattern_name"] + FEATURE_NAMES
     row1 = ["ui_at_s1", "Good", "tyre_ui_at1", "UI AppTest Pattern"] + [round(0.01 * (j % 15) + 0.15, 4) for j in range(len(FEATURE_NAMES))]
@@ -324,56 +324,46 @@ def test_streamlit_apptest_csv_import_workflow():
     csv_bytes = df.to_csv(index=False).encode("utf-8")
 
     entrypoint = str(BASE_DIR / "app" / "main.py")
+    at = AppTest.from_file(entrypoint, default_timeout=30)
+    at.run()
+    assert not at.exception
+
+    # Route to database view
+    at.sidebar.radio[0].set_value("database").run()
+    assert not at.exception
+
+    # Upload CSV
+    uploader = at.get("file_uploader")[0]
+    uploader.upload("test_apptest.csv", csv_bytes).run()
+    assert not at.exception
+    assert len(at.dataframe) >= 1
+
+    # Execute Import
+    import_btn = None
+    for b in at.button:
+        if "EXECUTE" in b.label:
+            import_btn = b
+            break
+    assert import_btn is not None
+    import_btn.click().run()
+    assert not at.exception
+    assert len(at.success) >= 1
+    assert "successfully added" in at.success[0].value.lower()
+
+    # Simulate fresh session / page refresh
+    at2 = AppTest.from_file(entrypoint, default_timeout=30)
+    at2.run()
+    at2.sidebar.radio[0].set_value("database").run()
+    metrics = [int(m.value) for m in at2.metric]
+    assert metrics[0] >= 38  # Total records increased in isolated DB
+
+    # Verify persistent storage in isolated DB
+    s = IsoSession()
     try:
-        at = AppTest.from_file(entrypoint, default_timeout=30)
-        at.run()
-        assert not at.exception
-
-        # Route to database view
-        at.sidebar.radio[0].set_value("database").run()
-        assert not at.exception
-
-        # Upload CSV
-        uploader = at.get("file_uploader")[0]
-        uploader.upload("test_apptest.csv", csv_bytes).run()
-        assert not at.exception
-        assert len(at.dataframe) >= 1
-
-        # Execute Import
-        import_btn = None
-        for b in at.button:
-            if "EXECUTE" in b.label:
-                import_btn = b
-                break
-        assert import_btn is not None
-        import_btn.click().run()
-        assert not at.exception
-        assert len(at.success) >= 1
-        assert "successfully added" in at.success[0].value.lower()
-
-        # Simulate fresh session / page refresh
-        at2 = AppTest.from_file(entrypoint, default_timeout=30)
-        at2.run()
-        at2.sidebar.radio[0].set_value("database").run()
-        metrics = [int(m.value) for m in at2.metric]
-        assert metrics[0] >= 38  # Total records increased
-
-        # Verify persistent database storage
-        s = SessionLocal()
-        try:
-            r1 = s.query(WearDatasetRecord).filter(WearDatasetRecord.sample_id == "ui_at_s1").first()
-            r2 = s.query(WearDatasetRecord).filter(WearDatasetRecord.sample_id == "ui_at_s2").first()
-            assert r1 is not None and r1.wear_class == "Good"
-            assert r2 is not None and r2.wear_class == "Moderate"
-        finally:
-            s.close()
-
+        r1 = s.query(WearDatasetRecord).filter(WearDatasetRecord.sample_id == "ui_at_s1").first()
+        r2 = s.query(WearDatasetRecord).filter(WearDatasetRecord.sample_id == "ui_at_s2").first()
+        assert r1 is not None and r1.wear_class == "Good"
+        assert r2 is not None and r2.wear_class == "Moderate"
     finally:
-        # Guarantee database cleanup so baseline count remains pristine
-        cleanup_sess = SessionLocal()
-        cleanup_sess.query(WearDatasetRecord).filter(
-            WearDatasetRecord.sample_id.in_(["ui_at_s1", "ui_at_s2"])
-        ).delete(synchronize_session=False)
-        cleanup_sess.commit()
-        cleanup_sess.close()
+        s.close()
 

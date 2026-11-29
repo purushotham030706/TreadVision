@@ -1,0 +1,66 @@
+{
+  "schema_name": "TreadVision_25D_Baseline",
+  "n_features": 25,
+  "categories": {
+    "edge_features": [
+      "edge_total_density",
+      "edge_horiz_density",
+      "edge_vert_density",
+      "edge_orient_mean",
+      "edge_orient_std"
+    ],
+    "glcm_texture_features": [
+      "texture_contrast",
+      "texture_dissimilarity",
+      "texture_homogeneity",
+      "texture_energy",
+      "texture_correlation",
+      "texture_asm"
+    ],
+    "shape_morphological_features": [
+      "shape_area_ratio",
+      "shape_perimeter_ratio",
+      "shape_aspect_ratio",
+      "shape_extent",
+      "shape_solidity",
+      "shape_circularity",
+      "shape_equiv_diameter"
+    ],
+    "hu_invariant_moments": [
+      "hu_moment_1",
+      "hu_moment_2",
+      "hu_moment_3",
+      "hu_moment_4",
+      "hu_moment_5",
+      "hu_moment_6",
+      "hu_moment_7"
+    ]
+  },
+  "feature_names": [
+    "edge_total_density",
+    "edge_horiz_density",
+    "edge_vert_density",
+    "edge_orient_mean",
+    "edge_orient_std",
+    "texture_contrast",
+    "texture_dissimilarity",
+    "texture_homogeneity",
+    "texture_energy",
+    "texture_correlation",
+    "texture_asm",
+    "shape_area_ratio",
+    "shape_perimeter_ratio",
+    "shape_aspect_ratio",
+    "shape_extent",
+    "shape_solidity",
+    "shape_circularity",
+    "shape_equiv_diameter",
+    "hu_moment_1",
+    "hu_moment_2",
+    "hu_moment_3",
+    "hu_moment_4",
+    "hu_moment_5",
+    "hu_moment_6",
+    "hu_moment_7"
+  ]
+}

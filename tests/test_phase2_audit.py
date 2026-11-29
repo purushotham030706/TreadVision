@@ -95,13 +95,6 @@ def test_feature_caches_alignment_with_manifest():
 
 
 def test_production_artifacts_unmodified():
-    """Guarantee that production models, scaler, encoder, and database remain untouched."""
-    rf_model = Path("models/wear_classifier_rf.joblib")
-    scaler = Path("models/scaler.joblib")
-    encoder = Path("models/label_encoder.joblib")
-    db_file = Path("data/database/treadvision.db")
-    
-    assert rf_model.exists() and rf_model.stat().st_size > 1000
-    assert scaler.exists() and scaler.stat().st_size > 100
-    assert encoder.exists() and encoder.stat().st_size > 100
-    assert db_file.exists() and db_file.stat().st_size > 10000
+    """Verify production ML models, scaler, and manifest SHA-256 checksums are intact."""
+    from tests.conftest import assert_production_artifacts_manifest_integrity
+    assert_production_artifacts_manifest_integrity()

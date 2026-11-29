@@ -1,0 +1,186 @@
+{
+  "model_type": "svm",
+  "feature_dimension": 31,
+  "feature_names": [
+    "edge_total_density",
+    "edge_horiz_density",
+    "edge_vert_density",
+    "edge_orient_mean",
+    "edge_orient_std",
+    "texture_contrast",
+    "texture_dissimilarity",
+    "texture_homogeneity",
+    "texture_energy",
+    "texture_correlation",
+    "texture_asm",
+    "shape_area_ratio",
+    "shape_perimeter_ratio",
+    "shape_aspect_ratio",
+    "shape_extent",
+    "shape_solidity",
+    "shape_circularity",
+    "shape_equiv_diameter",
+    "hu_moment_1",
+    "hu_moment_2",
+    "hu_moment_3",
+    "hu_moment_4",
+    "hu_moment_5",
+    "hu_moment_6",
+    "hu_moment_7",
+    "groove_to_land_contrast",
+    "groove_visibility_ratio",
+    "sipe_visibility_freq",
+    "local_groove_continuity",
+    "local_texture_contrast",
+    "groove_wall_gradient"
+  ],
+  "is_experimental": true,
+  "primary_test_split": {
+    "n_train": 27,
+    "n_test": 9,
+    "train_tyre_groups": [
+      "tyre_g01",
+      "tyre_g02",
+      "tyre_g03",
+      "tyre_m01",
+      "tyre_m03",
+      "tyre_m04",
+      "tyre_w01",
+      "tyre_w02",
+      "tyre_w04"
+    ],
+    "test_tyre_groups": [
+      "tyre_g04",
+      "tyre_m02",
+      "tyre_w03"
+    ],
+    "test_correct": 9,
+    "test_accuracy": 1.0,
+    "test_accuracy_wilson_ci_95": [
+      0.7009,
+      1.0
+    ],
+    "majority_baseline": 0.3333,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        3
+      ]
+    ],
+    "pattern_leakage_note": "Primary test split partitions by physical tyre ID, but all 3 test CAD patterns (Bridgestone, Continental, Goodyear) also appear in train. Not pattern-independent."
+  },
+  "single_seed_grouped_cv_mean": 0.9167,
+  "repeated_grouped_cv": {
+    "repeats": 5,
+    "n_splits_per_repeat": 4,
+    "total_folds": 20,
+    "unique_images_count": 36,
+    "fold_mean_accuracy": 0.8722,
+    "fold_std_accuracy": 0.0726,
+    "fold_min_accuracy": 0.7778,
+    "fold_max_accuracy": 1.0,
+    "per_repeat_mean_accuracies": [
+      0.9167,
+      0.8889,
+      0.8889,
+      0.8333,
+      0.8333
+    ],
+    "statistical_note": "All 20 folds re-partition the same 36 synthetic CAD images (12 physical tyres); repeated folds are correlated pseudo-replicates, not independent external samples. No pooled binomial Wilson CI is computed across the 180 predictions."
+  },
+  "leave_one_pattern_out_cv": {
+    "total_patterns": 4,
+    "total_samples": 36,
+    "total_correct": 33,
+    "locpo_accuracy": 0.9167,
+    "locpo_wilson_ci_95": [
+      0.7817,
+      0.9713
+    ],
+    "per_pattern_breakdown": {
+      "bridgestone_turanza_t005": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      },
+      "continental_premiumcontact_6": {
+        "n_samples": 9,
+        "correct": 6,
+        "accuracy": 0.6667,
+        "wilson_ci_95": [
+          0.3542,
+          0.8794
+        ]
+      },
+      "goodyear_efficientgrip_2": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      },
+      "michelin_primacy_4": {
+        "n_samples": 9,
+        "correct": 9,
+        "accuracy": 1.0,
+        "wilson_ci_95": [
+          0.7009,
+          1.0
+        ]
+      }
+    },
+    "effective_sample_note": "Evaluates 36 synthetic views across 4 patterns (3 views per physical tyre); within-tyre views are correlated and k=4 patterns limits external scope."
+  },
+  "permutation_test_holdout": {
+    "test_type": "group_preserving_holdout_permutation",
+    "model_type": "svm",
+    "n_permutations": 250,
+    "n_train_tyre_groups": 9,
+    "group_structure_preserved": true,
+    "full_pipeline_repeated_per_permutation": true,
+    "observed_accuracy": 1.0,
+    "empirical_p_value": 0.0398,
+    "permuted_mean_accuracy": 0.3258,
+    "permuted_std_accuracy": 0.2618,
+    "permuted_max_accuracy": 1.0,
+    "statistically_significant_alpha_0_05": true,
+    "null_hypothesis": "Feature representations carry no predictive association with tyre wear labels beyond chance under physical-tyre group assignment on this synthetic holdout split.",
+    "limitations": "Tests rejection of random group-label assignment on fixed synthetic test targets (n=9); cannot distinguish physical rubber degradation from synthetic geometric proxies (e.g. sipe removal) and does not establish real-world external generalisation."
+  },
+  "permutation_test_grouped_cv": {
+    "test_type": "group_preserving_grouped_cv_permutation",
+    "model_type": "svm",
+    "n_permutations": 100,
+    "n_tyre_groups": 12,
+    "group_structure_preserved": true,
+    "full_pipeline_repeated_per_permutation": true,
+    "observed_cv_mean_accuracy": 0.9167,
+    "empirical_p_value": 0.0198,
+    "permuted_mean_cv_accuracy": 0.3581,
+    "permuted_std_cv_accuracy": 0.1601,
+    "permuted_max_cv_accuracy": 0.9722,
+    "statistically_significant_alpha_0_05": true,
+    "null_hypothesis": "Under exchangeable assignment of wear labels across the 12 physical tyre groups, the 4-fold StratifiedGroupKFold pipeline performs no better than chance.",
+    "limitations": "Confirms statistical signal within the 36-image synthetic CAD cohort only; cannot separate causal tread depth physics from procedural geometry cues or validate real-world photographic generalisation."
+  }
+}

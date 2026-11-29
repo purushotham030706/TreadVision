@@ -190,14 +190,15 @@ class ModelTrainer:
     def train_candidate_model(
         self,
         model_type: str = "rf",
-        progress_callback=None
+        progress_callback=None,
+        session: Optional[Any] = None
     ) -> Dict[str, Any]:
         """
         Train and evaluate a staged candidate model on the combined wear dataset
         (including both baseline reference samples and valid CSV-imported records).
         Preserves the existing production model artifacts intact.
         """
-        records = self.dataset_manager.load_combined_dataset()
+        records = self.dataset_manager.load_combined_dataset(session=session)
         if len(records) < 6:
             return {
                 "success": False,
@@ -240,16 +241,28 @@ class ModelTrainer:
                 p_fold = m_fold.predict(X_train_scaled[f_val_idx])
                 cv_scores.append(round(float(accuracy_score(y_train[f_val_idx], p_fold)), 4))
 
-        # Load baseline production metrics for comparison
+        # Load baseline production metrics for comparison (supports unified Phase 3 and legacy schemas)
         prod_metrics_path = self.models_dir / f"metrics_{model_type}.json"
         prod_acc = None
         prod_samples = 36
         if prod_metrics_path.exists():
             try:
-                with open(prod_metrics_path, "r") as f:
+                with open(prod_metrics_path, "r", encoding="utf-8") as f:
                     prod_data = json.load(f)
-                    prod_acc = prod_data.get("accuracy") or prod_data.get("test_accuracy")
-                    prod_samples = prod_data.get("train_samples", 27) + prod_data.get("test_samples", 9)
+                    holdout_sec = prod_data.get("primary_holdout") or prod_data.get("primary_test_split") or {}
+                    prov_sec = prod_data.get("dataset_provenance") or {}
+                    prod_acc = (
+                        prod_data.get("accuracy")
+                        or prod_data.get("test_accuracy")
+                        or holdout_sec.get("accuracy")
+                        or holdout_sec.get("test_accuracy")
+                    )
+                    if prov_sec.get("total_samples") is not None:
+                        prod_samples = prov_sec["total_samples"]
+                    elif prod_data.get("total_samples") is not None:
+                        prod_samples = prod_data["total_samples"]
+                    else:
+                        prod_samples = prod_data.get("train_samples", 27) + prod_data.get("test_samples", 9)
             except Exception:
                 pass
 

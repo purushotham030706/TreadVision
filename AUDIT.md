@@ -129,7 +129,7 @@ An empirical analysis was run on all 36 raw synthetic images in `data/raw/tyre_w
   $$\hat{y} = \begin{cases} \text{Good} & \text{if } \text{std} > 35.5 \\ \text{Moderate} & \text{if } 27.9 < \text{std} \le 35.5 \\ \text{Worn} & \text{if } \text{std} \le 27.9 \end{cases}$$
   achieves **100.0% cross-validation accuracy** across all 4 pattern folds!
 - A simple Decision Tree fit solely on raw image standard deviation achieves 100% accuracy under 4-fold StratifiedGroupKFold cross-validation.
-- *Scientific Consequence:* The 31 engineered CV features (Gabor filters, GLCM contrast, Fourier spectral energy, adaptive Canny edges) do not demonstrate tyre tread wear analysis. They succeed because they reflect the procedural Gaussian noise and background contrast deliberately injected by the synthetic generation script. When tested on real-world tyre photographs with environmental illumination, dust, and sensor noise, this model will experience complete domain failure.
+- *Scientific Consequence:* In the legacy synthetic generator (`scripts/legacy_generate_demo_assets.py`), the 31 engineered CV features (directional Canny edges, GLCM texture descriptors, contour shape/Hu moments, and 6 local wear-relief features) achieved 100% CV accuracy alongside trivial pixel noise/intensity statistics, failing to demonstrate generalisable real-world tyre rubber physics. When tested on real-world tyre photographs with environmental illumination, dust, and sensor noise, domain shift remains unvalidated.
 
 ---
 
@@ -243,18 +243,19 @@ All 4 image-level nuisance features were benchmarked using 1-D Decision Trees un
 | **JPEG File Size (bytes)** | 0.2778 | 0.2778 | $\le 0.4333$ | **PASSED (No Shortcut)** |
 | **Grayscale Mean Brightness** | 0.2500 | 0.2500 | $\le 0.4333$ | **PASSED (No Shortcut)** |
 
-All 8 tests in `tests/test_nuisance_shortcuts.py` pass. Every nuisance feature scores below the majority baseline ($0.3333$), confirming that the shortcut learning vulnerability is completely eliminated.
+All 8 initial tests in `tests/test_nuisance_shortcuts.py` passed for whole-image scalar statistics. However, **Phase 2 auditing established that shortcut learning has NOT been completely eliminated**: a 1-D Decision Tree on raw Canny(50,150) edge density still achieves **66.67%** accuracy under both Grouped CV and LOCPO due to procedural sipe removal in the synthetic generator (`results/edge_shortcut_analysis.json`). See [`PHASE2_AUDIT.md`](file:///c:/Users/puru/Desktop/IP-Event/PHASE2_AUDIT.md) for the corrected group-preserving permutation tests, removal of invalid $N=180$ pooled repeated-CV Wilson intervals, and complete 25-D vs 31-D experimental benchmarks.
 
-### 2. Model Performance on Debiased Benchmark (`results/metrics.json`)
+### 2. Model Performance on Debiased Benchmark (`results/metrics.json` — Phase 2 Corrected)
 
 | Evaluation Protocol | Sample Size ($n$) | Metric Value | Wilson 95% Confidence Interval | Statistical Notes |
 |---|---|---|---|---|
 | **Primary Test Split Accuracy** | $n_{\text{test}}=9$ ($n_{\text{train}}=27$) | **100.0%** (9/9) | **$[70.09\%, 100.00\%]$** | High uncertainty due to $n=9$. Pattern leakage present (test patterns exist in train set). |
 | **Primary Test Weighted F1** | $n_{\text{test}}=9$ | **1.0000** | N/A | Balanced 3-class test set (3 Good, 3 Moderate, 3 Worn). |
 | **Majority-Class Baseline** | $N=36$ ($n_{\text{test}}=9$) | **33.33%** | N/A | Random guessing baseline on 3 balanced classes. |
-| **Label-Permutation Test ($p$-value)** | $B=500$ permutations | **$p = 0.0040$** | N/A | Statistically significant ($p < 0.01$). Model outperforms shuffled labels (permuted mean accuracy $34.42\%$). |
-| **Repeated Grouped CV Accuracy** | 5 repeats $\times$ 4 folds (20 folds) | **$87.78\% \pm 17.53\%$** | **$[82.19\%, 91.79\%]$** (pooled) | Fold accuracy ranges from $44.44\%$ to $100.0\%$, demonstrating fold-assignment sensitivity on small $n$. |
-| **Leave-One-Pattern-Out (LOCPO)** | $N=36$ (4 pattern folds) | **$94.44\%$** (34/36) | **$[81.86\%, 98.46\%]$** | Measures generalisation to unseen tread pattern geometry. |
+| **Group-Preserving Holdout Permutation** | $B=250$ (9 train tyres) | **$p = 0.0319$** | N/A | Permutes tyre groups (3 views fixed together); full pipeline repeated. Permuted mean: $32.13\%$. |
+| **Group-Preserving Grouped-CV Permutation** | $B=100$ (12 tyres) | **$p = 0.0099$** | N/A | Observed 4-fold mean: $88.89\%$; permuted mean: $36.67\%$. |
+| **Repeated Grouped CV Accuracy** | 5 repeats $\times$ 4 folds (20 folds) | **$87.78\% \pm 17.53\%$** | *Not pooled ($N_{\text{unique}}=36$)* | Fold range $44.44\%$ to $100.0\%$; folds re-partition the same 36 synthetic images. |
+| **Leave-One-Pattern-Out (LOCPO)** | $N=36$ (4 pattern folds) | **$94.44\%$** (34/36) | **$[81.86\%, 98.46\%]$** | Evaluates 4 synthetic CAD patterns (Pirelli & Hankook omitted from wear dataset). |
 
 #### Per-Pattern LOCPO Generalisation Breakdown:
 - **Michelin Primacy 4:** 9/9 correct ($100.0\%$), Wilson 95% CI: $[70.09\%, 100.00\%]$

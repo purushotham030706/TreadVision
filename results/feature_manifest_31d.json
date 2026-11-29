@@ -1,0 +1,90 @@
+{
+  "schema_name": "TreadVision_31D_Enhanced",
+  "n_features": 31,
+  "extends_25d_with_module": "app/image_processing/wear_features.py",
+  "categories": {
+    "edge_features": [
+      "edge_total_density",
+      "edge_horiz_density",
+      "edge_vert_density",
+      "edge_orient_mean",
+      "edge_orient_std"
+    ],
+    "glcm_texture_features": [
+      "texture_contrast",
+      "texture_dissimilarity",
+      "texture_homogeneity",
+      "texture_energy",
+      "texture_correlation",
+      "texture_asm"
+    ],
+    "shape_morphological_features": [
+      "shape_area_ratio",
+      "shape_perimeter_ratio",
+      "shape_aspect_ratio",
+      "shape_extent",
+      "shape_solidity",
+      "shape_circularity",
+      "shape_equiv_diameter"
+    ],
+    "hu_invariant_moments": [
+      "hu_moment_1",
+      "hu_moment_2",
+      "hu_moment_3",
+      "hu_moment_4",
+      "hu_moment_5",
+      "hu_moment_6",
+      "hu_moment_7"
+    ],
+    "physical_wear_specific_features": [
+      "groove_to_land_contrast",
+      "groove_visibility_ratio",
+      "sipe_visibility_freq",
+      "local_groove_continuity",
+      "local_texture_contrast",
+      "groove_wall_gradient"
+    ]
+  },
+  "additional_6_features_detail": {
+    "groove_to_land_contrast": "Michelson contrast between 85th and 15th percentile column projections",
+    "groove_visibility_ratio": "Valley prominence (p85 - p15) normalized by dynamic range (p95 - p05)",
+    "sipe_visibility_freq": "Fraction of land pixels exceeding Sobel vertical gradient threshold (> 14.0)",
+    "local_groove_continuity": "Normalized longest vertical corridor below groove threshold",
+    "local_texture_contrast": "Mean local std within 32x32 land blocks (land fraction > 0.65)",
+    "groove_wall_gradient": "Mean Sobel horizontal gradient magnitude at groove-land transition columns"
+  },
+  "feature_names": [
+    "edge_total_density",
+    "edge_horiz_density",
+    "edge_vert_density",
+    "edge_orient_mean",
+    "edge_orient_std",
+    "texture_contrast",
+    "texture_dissimilarity",
+    "texture_homogeneity",
+    "texture_energy",
+    "texture_correlation",
+    "texture_asm",
+    "shape_area_ratio",
+    "shape_perimeter_ratio",
+    "shape_aspect_ratio",
+    "shape_extent",
+    "shape_solidity",
+    "shape_circularity",
+    "shape_equiv_diameter",
+    "hu_moment_1",
+    "hu_moment_2",
+    "hu_moment_3",
+    "hu_moment_4",
+    "hu_moment_5",
+    "hu_moment_6",
+    "hu_moment_7",
+    "groove_to_land_contrast",
+    "groove_visibility_ratio",
+    "sipe_visibility_freq",
+    "local_groove_continuity",
+    "local_texture_contrast",
+    "groove_wall_gradient"
+  ],
+  "documentation_discrepancy_note": "Earlier Phase 0 AUDIT.md line 132 inaccurately referenced Gabor filters and Fourier spectral energy, and app/ui/analyzer.py line 279 / app/ui/home.py line 37 still mention 25 features. Actual code in app/image_processing/feature_fusion.py implements these 31 descriptors."
+}

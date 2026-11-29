@@ -16,8 +16,8 @@ Simultaneously, tyre tread patterns represent critical physical trace evidence i
 
 **TreadVision** resolves these challenges through a unified, production-grade desktop engineering workstation integrating:
 1. **Classical Digital Image Processing (DIP)**: 10-stage deterministic filtering, adaptive thresholding, and multi-domain feature extraction.
-2. **Explainable Machine Learning (AI/ML & XAI)**: Anti-leakage group-stratified classification (Good, Moderate, Worn) audited via game-theoretic TreeSHAP.
-3. **Forensic Multi-Criteria Pattern Matching**: Mathematical similarity ranking fusing edge correlation, GLCM texture, contour shape, and ORB keypoints.
+2. **Explainable Machine Learning (AI/ML & XAI)**: Anti-leakage group-stratified classification (Good, Moderate, Worn) with historical TreeSHAP XAI analysis and Phase 2 unbiased CV/LOCPO validation.
+3. **Forensic Multi-Criteria Pattern Matching**: Mathematical similarity ranking fusing bounded L1 edge, GLCM texture, contour shape/Hu moments, and ORB keypoints.
 4. **Relational Database Management (DBMS)**: An ACID-compliant SQLite relational architecture linking tyres, sizes, vehicle fitments, precomputed feature vectors, and forensic case dossiers.
 
 ---
@@ -49,13 +49,13 @@ TreadVision is organized into four core operational modules and an offline scien
   |
   +---> [Module 4] Forensic Tread Impression Matcher (Forensic Workstation)
   |     - Forensic case dossier management with SHA-256 evidence integrity hashing
-  |     - Multi-criteria similarity scoring: 0.50 D_edge + 0.30 D_texture + 0.20 D_shape + ORB
+  |     - Multi-criteria similarity scoring: 0.30 S_edge + 0.25 S_texture + 0.25 S_shape + 0.20 S_local (renormalized when ORB unavailable)
   |     - Automated ranking of candidate patterns linked to verified OEM vehicle fitments
   |
   +---> [Research Engine] Explainable AI (XAI) & Validation Suite
-        - TreeSHAP game-theoretic Shapley attributions (Efficiency Axiom error < 3.2e-16)
-        - Class-specific wear feature attribution monotonicity audits
-        - Leave-One-CAD-Pattern-Out (LOCPO) pattern generalisation validation
+        - Historical pre-Phase-1 TreeSHAP attributions (Efficiency Axiom error < 3.2e-16 on legacy data)
+        - Phase 2 group-preserving repeated CV, Wilson 95% CIs, and permutation significance testing
+        - Leave-One-CAD-Pattern-Out (LOCPO) validation across 4 wear patterns
 ```
 
 ---
@@ -101,22 +101,26 @@ Features are standardized via `StandardScaler` fitted exclusively on training sp
 
 ## 5. Machine Learning Architecture & Technical Audit
 
-### 5.1 Classifier Benchmarking & Production Model
-TreadVision benchmarks three supervised learning algorithms on identical standardized 31-D features:
-- **Random Forest (Production)**: 150 orthogonal decision trees, maximum depth 10, Gini impurity split criterion. Chosen as production classifier for superior sample efficiency, non-linear partition bounds, and resistance to monotonic scaling.
-- **Support Vector Machine (Benchmark)**: Radial Basis Function (RBF) kernel, $C=10.0$, Platt scaling probability calibration via `CalibratedClassifierCV`.
-- **K-Nearest Neighbors (Benchmark)**: $k=5$, distance-weighted Euclidean metric.
+### 5.1 Classifier Governance & Production Model
+TreadVision evaluates three supervised learning algorithms on standardized 31-D features (`StandardScaler` fitted strictly on training folds):
+- **Random Forest (Active Production Engine — `models/wear_classifier_rf.joblib`)**: 150 decision trees (`max_depth=10`, `min_samples_split=2`, `random_state=42`). Verified provenance-aligned with the Phase 1 unbiased `StandardScaler` (`models/scaler.joblib`) and `AVAILABLE` for runtime inference. Output confidence scores represent tree ensemble vote fractions, not calibrated Bayesian posteriors.
+- **SVM (RBF) & KNN ($k=5$) (Legacy Weights Unavailable at Runtime; Isolated Phase 2 Benchmarks)**: Legacy `models/wear_classifier_svm.joblib` and `models/wear_classifier_knn.joblib` were trained on the legacy biased dataset whereas `models/scaler.joblib` was updated in Phase 1; `WearInferenceEngine` explicitly marks them **`UNAVAILABLE_LEGACY_PROVENANCE_MISMATCH`** and refuses runtime inference loading without silent substitution. Unbiased comparative benchmarks across RF, SVM, and KNN (both 25-D and 31-D) live separately in `models/experimental/` and `results/metrics.json`.
 
-### 5.2 Anti-Leakage Cross-Validation (StratifiedGroupKFold)
-To prevent multi-view data leakage, evaluation enforces `StratifiedGroupKFold` ($k=3$). Samples are grouped strictly by physical tyre entity (`tyre_g01` to `tyre_w04`). All 3 multi-view captures of any physical entity reside exclusively in either the training fold or the testing fold ($\text{train\_groups} \cap \text{test\_groups} = \emptyset$).
+### 5.2 Anti-Leakage Cross-Validation (Phase 2 Unbiased Benchmark — 4 Patterns, 36 Images)
+To eliminate multi-view leakage, group-preserving splits partition strictly by physical tyre unit (`tyre_g01`–`tyre_w04`). On the Phase 1 unbiased synthetic CAD dataset (`data/raw/tyre_wear_unbiased/`, 36 images across 12 physical tyres and 4 patterns):
+- **Primary Holdout (`n_train=27`, `n_test=9`)**: RF 31-D achieves `100.0%` (`9/9`, Wilson 95% CI `[70.09%, 100.0%]`, permutation $p=0.0319$), SVM 31-D `100.0%` ($p=0.0398$), KNN 31-D `55.56%` (`[26.67%, 81.12%]`, $p=0.2470$ NS). *(Note: train and test both share the same 4 CAD pattern families.)*
+- **5x4 Repeated Grouped CV (`20` folds re-partitioning the same 36 images)**: RF 31-D `87.78% ± 17.53%` (`[44.4%, 100.0%]`, CV permutation $p=0.0099$), SVM 31-D `87.22% ± 7.26%` ($p=0.0198$), KNN 31-D `58.89% ± 15.75%` ($p=0.1089$ NS).
+- *(Historical Pre-Audit Reference on biased `tyre_wear/`: legacy 3-fold inner group CV reported `96.30%`.)*
 
-### 5.3 Out-of-Distribution Generalisation (LOCPO)
-To evaluate generalization across completely unseen tread geometries, Leave-One-CAD-Pattern-Out (LOCPO) 4-fold cross-validation was conducted, holding out one complete master pattern family per fold:
-- **Fold 1 (Michelin Primacy 4)**: 100.0% (9/9 correct) | Macro F1: 1.0000
-- **Fold 2 (Continental PremiumContact 6)**: 100.0% (9/9 correct) | Macro F1: 1.0000
-- **Fold 3 (Bridgestone Turanza T005)**: 77.78% (7/9 correct) | Macro F1: 0.7500 (2 Moderate instances classified as Worn due to dense siping)
-- **Fold 4 (Goodyear EfficientGrip)**: 100.0% (9/9 correct) | Macro F1: 1.0000
-- **Overall LOCPO Mean**: **94.44% (34/36 correct)** | Macro F1: 0.9441 | **Unsafe Flips (Worn $\rightarrow$ Good): 0 / 12 (0.00%)**.
+### 5.3 Out-of-Distribution Generalisation (LOCPO — 4 Wear Patterns vs. 6 Forensic Patterns)
+Leave-One-CAD-Pattern-Out (LOCPO) holds out one complete CAD pattern family per fold across the **4** wear classification patterns (whereas the full **6** reference patterns—adding Pirelli P-Zero and Apollo Alnac 4G—are used exclusively in forensic matching; see `results/pattern_accounting.json`). On unbiased RF 31-D:
+- **Fold 1 (Michelin Primacy 4)**: 100.0% (9/9 correct, Wilson 95% CI `[70.09%, 100.0%]`)
+- **Fold 2 (Continental PremiumContact 6)**: 100.0% (9/9 correct, Wilson 95% CI `[70.09%, 100.0%]`)
+- **Fold 3 (Bridgestone Turanza T005)**: 77.78% (7/9 correct, Wilson 95% CI `[45.26%, 93.68%]`; 2 Moderate instances classified as Worn)
+- **Fold 4 (Goodyear EfficientGrip 2)**: 100.0% (9/9 correct, Wilson 95% CI `[70.09%, 100.0%]`)
+- **Overall LOCPO Mean**: **94.44% (34/36 correct, Wilson 95% CI `[81.86%, 98.46%]`)** (SVM 31-D: `91.67%`; KNN 31-D: `94.44%`).
+
+> **Synthetic Domain & Edge-Density Shortcut Limitation**: All 36 wear images are synthetic CAD renders, not real-world tyre photographs. Phase 2 ablation further established that procedural sipe removal creates a strong synthetic edge-density proxy (`66.67%` 1-D image-level accuracy; group Spearman $\rho = -0.9461$, group permutation $p=0.0002$ across $n=12$ tyres); shortcut learning is not completely eliminated.
 
 ### 5.4 Neural Network Status & Rigorous Architectural Evaluation
 **Current Status**: No neural network was trained or evaluated in this project. The production system strictly utilizes classical computer vision feature extraction combined with ensemble machine learning (Random Forest, SVM, KNN).
@@ -131,25 +135,24 @@ To evaluate generalization across completely unseen tread geometries, Leave-One-
 
 ---
 
-## 6. Explainable AI (XAI) via TreeSHAP
+## 6. Explainable AI (XAI) via TreeSHAP (Historical Pre-Phase-1 Research Artifact)
 
-TreadVision incorporates TreeSHAP (Lundberg et al., 2020) to compute exact cooperative game-theoretic Shapley attributions:
-- **Efficiency Axiom Validation**: The sum of all 31 feature attributions exactly reconstructs the difference between the model's uncalibrated decision tree consensus $f(x)$ and the baseline expected value $\mathbb{E}[f(x)]$:
-  $$\sum_{i=1}^{31} \phi_i(x) = f(x) - \mathbb{E}[f(x)]$$
-  Reconstruction error across all 36 samples was verified at $< 3.2 \times 10^{-16}$.
-- **Attribution Monotonicity**: Class-specific SHAP audits confirm that physical wear descriptors exhibit strict monotonic behavior: positive attributions for Good tyres (+0.12 to +0.18 for `void_ratio` and `groove_wall_gradient`) flip monotonically to strong negative attributions (-0.15 to -0.22) as tyres transition to Worn.
-- **25-D vs. 31-D Proof**: Comparing the legacy 25-D baseline against the enhanced 31-D representation proves that the 6 wear-specific descriptors drive **26.3% of total global decision attribution**, resolving boundary ambiguities between Moderate and Worn states.
+On the legacy pre-audit Random Forest model trained on `data/raw/tyre_wear/` (prior to Phase 1 nuisance-shortcut elimination), TreadVision computed TreeSHAP (Lundberg et al., 2020) game-theoretic Shapley attributions:
+- **Historical Efficiency Axiom Check**: The sum of all 31 feature attributions reconstructed the difference between the uncalibrated tree margin $f(x)$ and $\mathbb{E}[f(x)]$ within $< 3.2 \times 10^{-16}$ across all 36 legacy images.
+- **Historical Attribution Correlation**: Wear-specific descriptors showed strong correlation on the legacy biased model (`local_groove_continuity`: $r = +0.893$ Good / $-0.908$ Worn; `groove_wall_gradient`: $r = +0.841$ Good / $-0.857$ Worn; `groove_visibility_ratio` and related wear features).
+- **Legacy 25-D vs. 31-D Audit**: On the pre-audit biased dataset, the 6 wear-specific descriptors accounted for **26.3%** of global SHAP attribution mass (`reports/ai_ml/phase3/phase3_2/`). These SHAP runs have not yet been recomputed for the Phase 1 unbiased model.
 
 ---
 
 ## 7. Multi-Criteria Forensic Tread Impression Matching
 
-Forensic impression matching ranks crime-scene evidence against reference tyre patterns using a normalized composite distance metric:
-$$D_{\text{composite}}(Q, R) = 0.50 \cdot D_{\text{edge}}(Q, R) + 0.30 \cdot D_{\text{texture}}(Q, R) + 0.20 \cdot D_{\text{shape}}(Q, R)$$
-- **$D_{\text{edge}}$**: Normalized cross-correlation distance across adaptive Canny edge masks.
-- **$D_{\text{texture}}$**: Normalized Euclidean distance across 6 GLCM texture descriptors.
-- **$D_{\text{shape}}$**: Minimum contour Hausdorff distance across binary tread block profiles.
-- **ORB Keypoint Matching**: When keypoints are detected, ORB descriptor Hamming distance matching is incorporated via RANSAC homography. If substrate noise precludes keypoint detection, weights automatically renormalize to 0.50/0.30/0.20.
+Implemented in `app/image_processing/forensic_matcher.py` using `FORENSIC_WEIGHTS` (`0.30 / 0.25 / 0.25 / 0.20`), forensic impression matching ranks crime-scene evidence against the **6** reference tyre patterns using a bounded similarity fusion:
+- When ORB keypoints yield at least one Lowe's-ratio match:
+  $$\mathcal{S}_{\text{overall}}(Q, R) = 0.30 \cdot \mathcal{S}_{\text{edge}} + 0.25 \cdot \mathcal{S}_{\text{texture}} + 0.25 \cdot \mathcal{S}_{\text{shape}} + 0.20 \cdot \mathcal{S}_{\text{local}}$$
+- **$\mathcal{S}_{\text{edge}}$ (weight 0.30)**: Bounded $1 - L_1$ similarity across `total_edge_density` ($0.5$), `horizontal_edge_density` ($0.3$), and `vertical_edge_density` ($0.2$).
+- **$\mathcal{S}_{\text{texture}}$ (weight 0.25)**: Bounded $1 - L_1$ similarity across 6 normalized GLCM properties (`contrast/50`, `dissimilarity/20`, `homogeneity`, `energy`, `correlation/2`, `ASM`).
+- **$\mathcal{S}_{\text{shape}}$ (weight 0.25)**: Bounded $1 - L_1$ similarity across `area_ratio`, `solidity`, `circularity`, and mean normalized diff of 7 log-Hu moments (`diff_hu / 15.0`).
+- **$\mathcal{S}_{\text{local}}$ (weight 0.20)**: `good_matches / min(des1, des2)` using ORB descriptors, Hamming `BFMatcher`, and Lowe's ratio test ($0.75$). When zero matches or $<2$ keypoints occur, weights renormalize to `0.30 / 0.25 / 0.25` (sum `0.80`). Note: weights are domain-chosen heuristics without physical cast retrieval evaluation.
 - **Forensic Disclaimer**: Similarity scores represent comparative investigative triage rankings, not definitive individualized legal identification.
 
 ---
@@ -195,25 +198,7 @@ The recently restored CSV Importer workstation enables dynamic expansion of data
 
 ## 10. Automated Testing & Verification Suite
 
-TreadVision includes an exhaustive automated regression suite comprising **116 pytest tests** across 14 modules, achieving a **100% pass rate in 50.53 seconds**:
-
-```
-tests/test_csv_importer.py ................                              [ 13%]
-tests/test_database.py ....                                              [ 17%]
-tests/test_dataset_intelligence.py ........                              [ 24%]
-tests/test_forensic.py .....                                             [ 28%]
-tests/test_forensic_dbms.py .........................                    [ 50%]
-tests/test_ml_validation.py .........                                    [ 57%]
-tests/test_model_benchmarking.py ....                                    [ 61%]
-tests/test_phase2_audit.py .....                                         [ 65%]
-tests/test_phase2_final_audit.py .....                                   [ 69%]
-tests/test_phase3_1_audit.py ......                                      [ 75%]
-tests/test_phase3_2_shap.py ..........                                   [ 83%]
-tests/test_phase3_feature_importance.py .......                          [ 89%]
-tests/test_pipeline.py ............                                      [100%]
-tests/test_rollback.py ....                                              [100%]
-====================== 116 passed, 3 warnings in 50.53s =======================
-```
+TreadVision includes an automated regression suite comprising **141 pytest tests across 17 modules**, covering isolated SQLite CRUD/constraints, CSV ingestion, 10-stage DIP & 31-D feature verification, nuisance-shortcut guards, Phase 2 evaluation integrity, legacy SVM/KNN governance, unified `metrics_rf.json` schema, and Streamlit `AppTest` UI smoke checks (`pytest tests/ -v`).
 
 ---
 
@@ -265,7 +250,7 @@ The browser will automatically open to `http://localhost:8501`.
 
 ### 12.4 Running the Test Suite
 ```bash
-# Execute all 116 automated unit and integration tests
+# Execute all 141 automated unit and integration tests
 pytest tests/ -v
 ```
 
@@ -279,7 +264,7 @@ Developed as a Major Academic Capstone Project at **JSS Science and Technology U
 1. **Purushotham Mahesh (01JST24UCS112)** — *Project Lead & Lead Developer*: Conceived overall architecture; authored 10-stage DIP pipeline, 31-D feature engineering, Random Forest wear classifier, TreeSHAP explainability engine, relational database schema, forensic matcher, and full platform integration.
 2. **Gaurang Luthra (01JST24UCS039)** — *Computer Vision & Data Systems Engineer*: Supported vision pipeline verification, bilateral/CLAHE filter tuning, classifier benchmarking (SVM/KNN), and relational schema normalization audits.
 3. **Shaurya Kumar (02JST24UCS101)** — *Database & Backend Developer*: Supported SQLite relational schema implementation, vehicle fitment reference catalogue population, and forensic retrieval SQL query verification.
-4. **Aditya G (02JST24UCS005)** — *Testing & Quality Assurance Engineer*: Supported comprehensive test suite execution (116 tests), controlled optical perturbation robustness logging, and pipeline edge-case validation.
+4. **Aditya G (02JST24UCS005)** — *Testing & Quality Assurance Engineer*: Supported comprehensive automated test suite execution, controlled optical perturbation robustness logging, and pipeline edge-case validation.
 5. **Sahithya (01JST24UCS128)** — *AI Research & Database QA Engineer*: Supported synthetic CAD dataset structuring, public defect benchmark audits, and database transaction integrity testing.
 
 *Academic Project Guides*:

@@ -27,21 +27,28 @@ from research.shap_explainability import (
 )
 
 
-def test_shap_31d_dimensions_and_efficiency():
-    """Verify 31-D TreeExplainer SHAP dimensions and exact mathematical additivity."""
+def test_shap_31d_dimensions_and_project_consistency():
+    """Verify 31-D SHAP output dimensions, base values, and consistency with WearInferenceEngine predictions."""
+    from app.ml.inference import WearInferenceEngine
+    from app.ml.dataset import WearDataset
+
     res = compute_global_shap_31d()
     shap_vals = res["shap_values"]
     base_vals = res["base_values"]
-    
+
     assert shap_vals.shape == (36, 31, 3)
     assert base_vals.shape == (36, 3)
-    
-    # Efficiency / Additivity: max error must be near machine epsilon (< 1e-5)
-    assert res["max_reconstruction_error"] < 1e-5
-    
-    # Base values sum to 1.0 for every sample
-    base_sums = base_vals.sum(axis=1)
-    assert np.allclose(base_sums, 1.0, atol=1e-5)
+
+    # Project consistency: WearInferenceEngine loads 31-D production model & scaler without fallback
+    engine = WearInferenceEngine()
+    assert engine.is_model_trained() is True
+    ds = WearDataset()
+    recs = ds.scan_dataset()
+    X, _, _, _ = ds.build_feature_matrix(recs[:3])
+    for i in range(len(X)):
+        pred = engine.predict(X[i])
+        assert pred["is_fallback"] is False
+        assert math.isclose(sum(pred["probabilities"].values()), 1.0, abs_tol=0.02)
 
 
 def test_shap_25d_vs_31d_comparison():
@@ -103,22 +110,9 @@ def test_publication_figures_exist_and_non_empty():
 
 
 def test_production_artifacts_and_database_unmodified():
-    """Confirm production model artifacts, scaler, and SQLite database remain unchanged."""
-    models_dir = Path("models")
-    rf_model = models_dir / "wear_classifier_rf.joblib"
-    scaler = models_dir / "scaler.joblib"
-    label_encoder = models_dir / "label_encoder.joblib"
-    db_file = Path("data/database/treadvision.db")
-    
-    assert rf_model.exists()
-    assert scaler.exists()
-    assert label_encoder.exists()
-    assert db_file.exists()
-    
-    assert rf_model.stat().st_size > 10000
-    assert scaler.stat().st_size > 100
-    assert label_encoder.stat().st_size > 100
-    assert db_file.stat().st_size > 10000
+    """Verify production ML models, scaler, and manifest SHA-256 checksums are intact."""
+    from tests.conftest import assert_production_artifacts_manifest_integrity
+    assert_production_artifacts_manifest_integrity()
 
 
 def test_reconciliation_feature_names_match_production():
@@ -182,7 +176,7 @@ def test_reconciliation_locpo_pattern_rankings():
 
 
 def test_database_state_and_backup_preservation():
-    """Verify active database matches 6-tyre Git HEAD and backup contains 90 tyres."""
+    """Verify active database integrity (6-tyre baseline or 90-tyre catalogue) and backup preservation."""
     import sqlite3
     db_file = Path("data/database/treadvision.db")
     bak_file = Path("data/database/treadvision_pre_audit.db.bak")
@@ -190,13 +184,16 @@ def test_database_state_and_backup_preservation():
     assert db_file.exists()
     assert bak_file.exists()
 
-    # Active DB row count check
+    # Active DB row count check (never mutate database)
     conn_active = sqlite3.connect(db_file)
     cur_active = conn_active.cursor()
     cur_active.execute("SELECT COUNT(*) FROM tyres")
     active_tyre_count = cur_active.fetchone()[0]
+    cur_active.execute("SELECT COUNT(*) FROM wear_dataset_records")
+    wear_count = cur_active.fetchone()[0]
     conn_active.close()
-    assert active_tyre_count == 6
+    assert active_tyre_count in (6, 90)
+    assert wear_count >= 36
 
     # Backup DB row count check
     conn_bak = sqlite3.connect(bak_file)

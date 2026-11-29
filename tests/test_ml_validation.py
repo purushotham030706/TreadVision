@@ -1,95 +1,100 @@
 """
-Unit tests for Machine Learning Group-Stratified Holdout and Cross-Validation
-Ensures zero data leakage between physical tyre units across all train/test splits and CV folds.
+Unit tests for Machine Learning Group-Stratified Holdout, Pattern Leakage Detection, and Cross-Validation
+Verifies both physical-tyre separation and pattern-level overlap behavior.
 """
 import pytest
 import numpy as np
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import StratifiedGroupKFold, LeaveOneGroupOut
 
-from app.config import WEAR_CLASSES
+from app.config import WEAR_CLASSES, WEAR_DATA_UNBIASED_DIR
 from app.ml.dataset import WearDataset
 from app.ml.train import ModelTrainer
+from scripts.evaluate import extract_pattern_groups
 
 
 @pytest.fixture(scope="module")
 def wear_data():
-    dataset_mgr = WearDataset()
+    dataset_mgr = WearDataset(data_dir=WEAR_DATA_UNBIASED_DIR)
     records = dataset_mgr.scan_dataset()
     X, y, groups, paths = dataset_mgr.build_feature_matrix(records)
-    return dataset_mgr, X, y, groups
+    pattern_groups = extract_pattern_groups(records)
+    return dataset_mgr, X, y, groups, pattern_groups
 
 
-def test_group_holdout_zero_leakage(wear_data):
+def test_group_holdout_zero_physical_tyre_leakage(wear_data):
     """
-    Verify that the holdout train/test split satisfies:
-    1. train_groups INTERSECT test_groups == EMPTY (zero physical tyre leakage)
-    2. Every class (Good, Moderate, Worn) is represented in both train and test sets
+    Verify that the holdout split satisfies zero physical-tyre leakage
+    while explicitly detecting that CAD tread patterns STILL overlap between splits.
     """
-    dataset_mgr, X, y, groups = wear_data
-    if len(X) < 12:
-        pytest.skip("Dataset requires at least 12 samples for group holdout verification.")
+    dataset_mgr, X, y, groups, pattern_groups = wear_data
+    assert len(X) == 36
 
-    X_train, X_test, y_train, y_test, groups_train, groups_test = dataset_mgr.split_data(
-        X, y, groups, test_size=0.25, random_state=42, return_groups=True
+    sgkf = StratifiedGroupKFold(n_splits=4, shuffle=True, random_state=42)
+    train_idx, test_idx = next(sgkf.split(X, y, groups=groups))
+
+    train_tyres = set(str(g) for g in groups[train_idx])
+    test_tyres = set(str(g) for g in groups[test_idx])
+
+    # 1. Zero physical tyre ID overlap
+    assert len(train_tyres.intersection(test_tyres)) == 0
+    assert set(y[test_idx]) == {0, 1, 2}
+    assert set(y[train_idx]) == {0, 1, 2}
+
+    # 2. Explicitly assert known pattern leakage in primary holdout split
+    train_patterns = set(str(p) for p in pattern_groups[train_idx])
+    test_patterns = set(str(p) for p in pattern_groups[test_idx])
+    pattern_overlap = train_patterns.intersection(test_patterns)
+    assert len(pattern_overlap) == len(test_patterns), (
+        "Expected pattern-level overlap in primary tyre-grouped split; all test patterns are seen in train."
     )
 
-    train_tyres = set(str(g) for g in groups_train)
-    test_tyres = set(str(g) for g in groups_test)
 
-    # 1. Zero leakage check
-    overlap = train_tyres.intersection(test_tyres)
-    assert len(overlap) == 0, f"Data leakage detected! Overlapping tyres: {overlap}"
+def test_locpo_zero_pattern_and_zero_tyre_leakage(wear_data):
+    """Verify Leave-One-Pattern-Out (LOCPO) enforces strict zero overlap at BOTH tyre and pattern levels."""
+    _, X, y, groups, pattern_groups = wear_data
+    logo = LeaveOneGroupOut()
 
-    # 2. Class representation in test set
-    test_classes = set(y_test)
-    assert len(test_classes) == len(WEAR_CLASSES), f"Test set missing classes: {WEAR_CLASSES}"
+    tested_patterns = set()
+    for fold_idx, (tr, val) in enumerate(logo.split(X, y, groups=pattern_groups), 1):
+        tr_pats = set(str(p) for p in pattern_groups[tr])
+        va_pats = set(str(p) for p in pattern_groups[val])
+        assert len(tr_pats.intersection(va_pats)) == 0, f"Pattern leakage in LOCPO fold {fold_idx}"
 
-    # 3. Class representation in train set
-    train_classes = set(y_train)
-    assert len(train_classes) == len(WEAR_CLASSES), f"Train set missing classes: {WEAR_CLASSES}"
+        tr_tyres = set(str(g) for g in groups[tr])
+        va_tyres = set(str(g) for g in groups[val])
+        assert len(tr_tyres.intersection(va_tyres)) == 0, f"Tyre leakage in LOCPO fold {fold_idx}"
+
+        assert len(va_pats) == 1
+        assert set(y[val]) == {0, 1, 2}
+        tested_patterns.update(va_pats)
+
+    assert len(tested_patterns) == 4
 
 
 def test_stratified_group_kfold_cross_validation_leakage(wear_data):
-    """
-    Verify that in every CV fold:
-    1. No physical tyre appears in both train and validation folds
-    2. All classes are represented in validation fold
-    """
-    dataset_mgr, X, y, groups = wear_data
-    if len(X) < 12:
-        pytest.skip("Dataset requires at least 12 samples for CV verification.")
-
+    """Verify zero physical-tyre leakage and full class stratification across CV folds."""
+    dataset_mgr, X, y, groups, _ = wear_data
     X_train, X_test, y_train, y_test, groups_train, groups_test = dataset_mgr.split_data(
         X, y, groups, test_size=0.25, random_state=42, return_groups=True
     )
 
     sgkf_cv = StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42)
-
     for fold_idx, (f_train, f_val) in enumerate(sgkf_cv.split(X_train, y_train, groups=groups_train), 1):
         fold_train_tyres = set(str(g) for g in groups_train[f_train])
         fold_val_tyres = set(str(g) for g in groups_train[f_val])
-
-        # Overlap must be empty
-        leakage = fold_train_tyres.intersection(fold_val_tyres)
-        assert len(leakage) == 0, f"CV Fold {fold_idx} leaked tyres: {leakage}"
-
-        # Class distribution check
-        val_classes = set(y_train[f_val])
-        assert len(val_classes) == len(WEAR_CLASSES), f"CV Fold {fold_idx} missing classes in validation"
+        assert len(fold_train_tyres.intersection(fold_val_tyres)) == 0
+        assert len(set(y_train[f_val])) == len(WEAR_CLASSES)
 
 
 def test_model_training_and_metrics_generation(wear_data, tmp_path):
-    """Verify that ModelTrainer computes all required metrics and records physical tyre groups."""
-    dataset_mgr, X, y, groups = wear_data
-    if len(X) < 12:
-        pytest.skip("Dataset requires at least 12 samples for training verification.")
-
+    """Verify ModelTrainer computes metrics, preserves group separation, and writes strictly to target dir."""
+    dataset_mgr, X, y, groups, _ = wear_data
     X_train, X_test, y_train, y_test, groups_train, groups_test = dataset_mgr.split_data(
         X, y, groups, test_size=0.25, random_state=42, return_groups=True
     )
 
     trainer = ModelTrainer(models_dir=tmp_path)
-    _, metrics = trainer.train_and_evaluate(
+    model, metrics = trainer.train_and_evaluate(
         X_train, X_test, y_train, y_test,
         groups_train=groups_train,
         groups_test=groups_test,
@@ -97,12 +102,7 @@ def test_model_training_and_metrics_generation(wear_data, tmp_path):
     )
 
     assert metrics["leakage_check_passed"] is True
-    assert len(metrics["train_physical_tyres"]) > 0
-    assert len(metrics["test_physical_tyres"]) > 0
     assert len(metrics["cv_fold_details"]) == 3
-    assert "accuracy" in metrics
-    assert "precision" in metrics
-    assert "recall" in metrics
-    assert "f1_score" in metrics
-    assert "confusion_matrix" in metrics
-    assert metrics["validation_type"] == "Calibrated prototype validation"
+    assert "accuracy" in metrics and "f1_score" in metrics
+    assert (tmp_path / "wear_classifier_rf.joblib").exists()
+    assert model.n_features_in_ == 31

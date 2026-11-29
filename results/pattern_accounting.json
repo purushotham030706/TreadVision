@@ -1,0 +1,38 @@
+{
+  "forensic_reference_patterns": {
+    "directory": "C:\\Users\\puru\\Desktop\\IP-Event\\data\\raw\\forensic\\reference_patterns",
+    "count": 6,
+    "files": [
+      "bridgestone_turanza_t005.jpg",
+      "continental_premiumcontact6.jpg",
+      "goodyear_efficientgrip2.jpg",
+      "hankook_ventus_prime4.jpg",
+      "michelin_primacy4.jpg",
+      "pirelli_cinturato_p7.jpg"
+    ],
+    "impressions_count": 5,
+    "purpose": "Forensic similarity matching reference library and demo impressions only."
+  },
+  "wear_classification_patterns": {
+    "directory": "C:\\Users\\puru\\Desktop\\IP-Event\\data\\raw\\tyre_wear_unbiased",
+    "count": 4,
+    "patterns": [
+      "bridgestone_turanza_t005",
+      "continental_premiumcontact_6",
+      "goodyear_efficientgrip_2",
+      "michelin_primacy_4"
+    ],
+    "samples_per_pattern": {
+      "bridgestone_turanza_t005": 9,
+      "continental_premiumcontact_6": 9,
+      "goodyear_efficientgrip_2": 9,
+      "michelin_primacy_4": 9
+    },
+    "total_images": 36,
+    "omitted_from_wear_dataset": [
+      "hankook_ventus_prime4",
+      "pirelli_cinturato_p7"
+    ],
+    "explanation": "generate_demo_assets.py renders 6 forensic reference patterns into data/raw/forensic/reference_patterns/, but the wear-dataset loop iterates i in range(1, 5) over the first 4 patterns only (Primacy 4, PremiumContact 6, Turanza T005, EfficientGrip 2). Pirelli Cinturato P7 and Hankook Ventus Prime 4 are NOT present in either tyre_wear/ or tyre_wear_unbiased/."
+  }
+}

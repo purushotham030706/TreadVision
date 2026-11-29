@@ -395,15 +395,40 @@ def render_database():
             </div>
             """, unsafe_allow_html=True)
 
+            import json as _json
+            from app.config import MODELS_DIR
+            _rf_metrics = {}
+            _metrics_path = MODELS_DIR / "metrics_rf.json"
+            if _metrics_path.exists():
+                _rf_metrics = _json.loads(_metrics_path.read_text(encoding="utf-8"))
+            _holdout = _rf_metrics.get("primary_holdout", {})
+            _rep_cv = _rf_metrics.get("repeated_grouped_cv", {})
+            _locpo = _rf_metrics.get("locpo", {})
+            _prov = _rf_metrics.get("dataset_provenance", {})
+
+            _holdout_acc = _holdout.get("accuracy", _rf_metrics.get("test_accuracy", 0.0))
+            _holdout_n = _holdout.get("n_test", _rf_metrics.get("test_samples", 9))
+            _holdout_correct = _holdout.get("test_correct", 9)
+            _holdout_ci = _holdout.get("wilson_ci_95", [0.0, 1.0])
+            _cv_mean = _rep_cv.get("fold_mean_accuracy", _rf_metrics.get("cv_mean", 0.0))
+            _cv_std = _rep_cv.get("fold_std_accuracy", 0.0)
+            _locpo_acc = _locpo.get("accuracy", 0.0)
+            _locpo_correct = _locpo.get("total_correct", 0)
+            _locpo_total = _locpo.get("total_samples", _prov.get("total_samples", 36))
+            _total_samples = _prov.get("total_samples", _rf_metrics.get("total_samples", 36))
+            _dataset_name = _prov.get("dataset_name", "tyre_wear_unbiased")
+
             cand_col1, cand_col2 = st.columns([1, 2], gap="large")
             with cand_col1:
-                st.markdown("""
+                st.markdown(f"""
                 <div style="background: #23252E; border: 1px solid #41434E; border-radius: 4px; padding: 14px; font-size: 0.8rem;">
-                    <div style="font-family: 'IBM Plex Mono', monospace; color: #D8125B; font-weight: 700; margin-bottom: 6px;">PRODUCTION MODEL</div>
+                    <div style="font-family: 'IBM Plex Mono', monospace; color: #D8125B; font-weight: 700; margin-bottom: 6px;">ACTIVE PRODUCTION MODEL (31-D RF)</div>
                     <div>Algorithm: <strong>Random Forest (150 Trees)</strong></div>
-                    <div>Baseline Accuracy: <strong>100.0%</strong> (9/9 holdout)</div>
-                    <div>Inner Group CV: <strong>96.30%</strong></div>
-                    <div>Baseline Samples: <strong>36</strong> (12 physical tyres)</div>
+                    <div>Dataset: <strong>{_dataset_name} ({_total_samples} synthetic CAD renders)</strong></div>
+                    <div>Primary Holdout: <strong>{_holdout_acc * 100:.1f}%</strong> ({_holdout_correct}/{_holdout_n}, 95% CI [{_holdout_ci[0]*100:.1f}%, {_holdout_ci[1]*100:.1f}%])</div>
+                    <div>Repeated Grouped CV (5&times;4): <strong>{_cv_mean * 100:.2f}% &plusmn; {_cv_std * 100:.2f}%</strong></div>
+                    <div>LOCPO (4 patterns): <strong>{_locpo_acc * 100:.2f}%</strong> ({_locpo_correct}/{_locpo_total})</div>
+                    <div style="margin-top: 6px; color: #B4B5BC; font-size: 0.72rem;">Historical Pre-Audit Reference (biased <code>tyre_wear</code>): Inner Group CV was 96.30% (historical only).</div>
                 </div>
                 """, unsafe_allow_html=True)
 
@@ -425,10 +450,11 @@ def render_database():
                         CANDIDATE MODEL EVALUATION SUMMARY
                     </div>
                     """, unsafe_allow_html=True)
+                    _base_acc = cm.get("baseline_accuracy")
                     st.json({
                         "Total Combined Samples": cm.get("total_samples"),
                         "Candidate Test Accuracy": f"{cm.get('candidate_test_accuracy') * 100:.2f}%",
-                        "Baseline Test Accuracy": f"{(cm.get('baseline_accuracy') or 1.0) * 100:.2f}%",
+                        "Baseline Test Accuracy": f"{_base_acc * 100:.2f}%" if _base_acc is not None else "N/A",
                         "Accuracy Delta": f"{cm.get('accuracy_delta') * 100:+.2f}%",
                         "Candidate Mean Group CV": f"{(cm.get('candidate_cv_mean') or 0.0) * 100:.2f}%",
                         "Artifact Status": cm.get("status")

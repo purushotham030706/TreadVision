@@ -1,0 +1,485 @@
+{
+  "schema_version": "2.0",
+  "generated_utc": "2026-11-28T14:55:27Z",
+  "application_inference_loader_order": [
+    "rf",
+    "svm",
+    "knn"
+  ],
+  "production_schema_compatibility": {
+    "rf": {
+      "model_dim": 31,
+      "scaler_dim": 31,
+      "model_provenance": "replaced_in_phase1_be4df6f",
+      "scaler_provenance": "replaced_in_phase1_be4df6f",
+      "provenance_compatible": true,
+      "compatible": true,
+      "status": "AVAILABLE"
+    },
+    "svm": {
+      "model_dim": 31,
+      "scaler_dim": 31,
+      "model_provenance": "legacy_biased_31d_dataset_unmodified",
+      "scaler_provenance": "replaced_in_phase1_be4df6f",
+      "provenance_compatible": false,
+      "compatible": false,
+      "status": "UNAVAILABLE_LEGACY_PROVENANCE_MISMATCH"
+    },
+    "knn": {
+      "model_dim": 31,
+      "scaler_dim": 31,
+      "model_provenance": "legacy_biased_31d_dataset_unmodified",
+      "scaler_provenance": "replaced_in_phase1_be4df6f",
+      "provenance_compatible": false,
+      "compatible": false,
+      "status": "UNAVAILABLE_LEGACY_PROVENANCE_MISMATCH"
+    }
+  },
+  "phase1_replacement_summary": {
+    "replaced_in_be4df6f": [
+      "models/wear_classifier_rf.joblib",
+      "models/scaler.joblib",
+      "models/metrics_rf.json"
+    ],
+    "added_in_be4df6f": [
+      "models/rf_model.joblib"
+    ],
+    "legacy_biased_models_not_retrained_in_production": [
+      "models/wear_classifier_svm.joblib",
+      "models/metrics_svm.json",
+      "models/wear_classifier_knn.joblib",
+      "models/metrics_knn.json"
+    ]
+  },
+  "production_and_legacy_artifacts": {
+    "models/label_encoder.joblib": {
+      "path": "models/label_encoder.joblib",
+      "role": "production_or_legacy",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "pre_phase1_commit_26f5622_sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "provenance": "pre_phase1_preserved",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/metrics_knn.json": {
+      "path": "models/metrics_knn.json",
+      "role": "production_or_legacy",
+      "bytes": 3969,
+      "sha256": "21a8e37caaff4e7293a12ec4c72d4ebdaf0a8f1298dcf210152933b8a524af59",
+      "pre_phase1_commit_26f5622_sha256": "c9a2a2e27bae7203ec212cf14fa12daf0777a76d043e0cb76ddeaeb7816ee7cf",
+      "provenance": "legacy_biased_31d_dataset_unmodified",
+      "json_keys": [
+        "model_type",
+        "feature_dimension",
+        "feature_names",
+        "accuracy",
+        "precision",
+        "recall",
+        "f1_score",
+        "confusion_matrix",
+        "cv_scores",
+        "cv_mean"
+      ],
+      "warning": "Metrics computed on pre-audit biased synthetic dataset (shortcut present)."
+    },
+    "models/metrics_rf.json": {
+      "path": "models/metrics_rf.json",
+      "role": "production_or_legacy",
+      "bytes": 8444,
+      "sha256": "57f39901ec6738b62e65b8a66d8ed40ca00771782b5d42ae6bc6cc4e508567c9",
+      "pre_phase1_commit_26f5622_sha256": "25c57ccb370341a204666f3a24a5fc468d62d7cb0123f14d89a535b5520e41e4",
+      "provenance": "replaced_in_phase1_be4df6f",
+      "json_keys": [
+        "schema_version",
+        "model_type",
+        "model_configuration",
+        "dataset_provenance",
+        "primary_holdout",
+        "repeated_grouped_cv",
+        "locpo",
+        "confidence_intervals",
+        "permutation_tests",
+        "accuracy"
+      ]
+    },
+    "models/metrics_svm.json": {
+      "path": "models/metrics_svm.json",
+      "role": "production_or_legacy",
+      "bytes": 3814,
+      "sha256": "b293d45ee77094ddcc69d4cb6536483c540280812571f966031a72eb3d1fda1a",
+      "pre_phase1_commit_26f5622_sha256": "742316bf6f7596550992e02958c90c6effccd176023f8b9ef430baacb5dc28d3",
+      "provenance": "legacy_biased_31d_dataset_unmodified",
+      "json_keys": [
+        "model_type",
+        "feature_dimension",
+        "feature_names",
+        "accuracy",
+        "precision",
+        "recall",
+        "f1_score",
+        "confusion_matrix",
+        "cv_scores",
+        "cv_mean"
+      ],
+      "warning": "Metrics computed on pre-audit biased synthetic dataset (shortcut present)."
+    },
+    "models/rf_model.joblib": {
+      "path": "models/rf_model.joblib",
+      "role": "production_or_legacy",
+      "bytes": 145713,
+      "sha256": "cb611ac55c7d46a6e5967aa0268e5ff7a6189396700b2ea5905ccae72523a568",
+      "pre_phase1_commit_26f5622_sha256": null,
+      "provenance": "added_in_phase1_be4df6f",
+      "python_type": "RandomForestClassifier",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/scaler.joblib": {
+      "path": "models/scaler.joblib",
+      "role": "production_or_legacy",
+      "bytes": 1311,
+      "sha256": "27bb8ba0e54aef0c8b61ce242f8ddfff1b271016773a73b12a4d229bf0c6dfe2",
+      "pre_phase1_commit_26f5622_sha256": "468814e77c6bcbc93917678cb63bb0673f94707c172f7db12269d43a7e787b75",
+      "provenance": "replaced_in_phase1_be4df6f",
+      "python_type": "StandardScaler",
+      "n_features_in_": 31
+    },
+    "models/wear_classifier_knn.joblib": {
+      "path": "models/wear_classifier_knn.joblib",
+      "role": "production_or_legacy",
+      "bytes": 4375,
+      "sha256": "8497eff27b3291b88a4f49cb867460a7c89f62c96f1beb17721d1bc2df9c437f",
+      "pre_phase1_commit_26f5622_sha256": "8497eff27b3291b88a4f49cb867460a7c89f62c96f1beb17721d1bc2df9c437f",
+      "provenance": "legacy_biased_31d_dataset_unmodified",
+      "python_type": "KNeighborsClassifier",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/wear_classifier_rf.joblib": {
+      "path": "models/wear_classifier_rf.joblib",
+      "role": "production_or_legacy",
+      "bytes": 145713,
+      "sha256": "cb611ac55c7d46a6e5967aa0268e5ff7a6189396700b2ea5905ccae72523a568",
+      "pre_phase1_commit_26f5622_sha256": "1ca9b71a3e161c85e2cca0f2e3792a828585f6d265bf141f3045d9127bdd006d",
+      "provenance": "replaced_in_phase1_be4df6f",
+      "python_type": "RandomForestClassifier",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/wear_classifier_svm.joblib": {
+      "path": "models/wear_classifier_svm.joblib",
+      "role": "production_or_legacy",
+      "bytes": 7868,
+      "sha256": "e0dee19991369361664967447e70b70852c37d4938d9d0caea57ab0abb5a4a20",
+      "pre_phase1_commit_26f5622_sha256": "e0dee19991369361664967447e70b70852c37d4938d9d0caea57ab0abb5a4a20",
+      "provenance": "legacy_biased_31d_dataset_unmodified",
+      "python_type": "CalibratedClassifierCV",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  "legacy_25d_archive": {
+    "models_legacy_25d/label_encoder.joblib": {
+      "path": "models_legacy_25d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models_legacy_25d/metrics_knn.json": {
+      "path": "models_legacy_25d/metrics_knn.json",
+      "bytes": 2702,
+      "sha256": "2d569c41e3989b5fcbbb47bbd66f117330ca0b0f572f32727a0cb87228530d19"
+    },
+    "models_legacy_25d/metrics_rf.json": {
+      "path": "models_legacy_25d/metrics_rf.json",
+      "bytes": 2589,
+      "sha256": "25360271f71e13c41e6f7357fa9d051fc55b253af4579726a378a1b7206198bb"
+    },
+    "models_legacy_25d/metrics_svm.json": {
+      "path": "models_legacy_25d/metrics_svm.json",
+      "bytes": 2702,
+      "sha256": "b7984e365c7f72de1af0c2a390f3ec0acccd9da52fb92e954b052eb5dcf86966"
+    },
+    "models_legacy_25d/scaler.joblib": {
+      "path": "models_legacy_25d/scaler.joblib",
+      "bytes": 1167,
+      "sha256": "c829d4a925e274c2fe61c1782aa757e2ea4b1a8a0079902d26ace6df73523eac",
+      "python_type": "StandardScaler",
+      "n_features_in_": 25
+    },
+    "models_legacy_25d/wear_classifier_knn.joblib": {
+      "path": "models_legacy_25d/wear_classifier_knn.joblib",
+      "bytes": 3727,
+      "sha256": "a9bfc8f19f73a28ae30e8aa1a777299c8af04b413650814d6ec061abffbe3b4c",
+      "python_type": "KNeighborsClassifier",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models_legacy_25d/wear_classifier_rf.joblib": {
+      "path": "models_legacy_25d/wear_classifier_rf.joblib",
+      "bytes": 136385,
+      "sha256": "852573a9d071b2382cef1fd53a834bb9bbaa3173355d7aac8f82119d10a65928",
+      "python_type": "RandomForestClassifier",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models_legacy_25d/wear_classifier_svm.joblib": {
+      "path": "models_legacy_25d/wear_classifier_svm.joblib",
+      "bytes": 7196,
+      "sha256": "6ae05390915e5f904fa2022c9c68df422a6bc33904701bcc2e7c29d4caab26ac",
+      "python_type": "CalibratedClassifierCV",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  "experimental_artifacts": {
+    "models/experimental/knn_25d/label_encoder.joblib": {
+      "path": "models/experimental/knn_25d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/knn_25d/metrics_knn_25d.json": {
+      "path": "models/experimental/knn_25d/metrics_knn_25d.json",
+      "bytes": 5541,
+      "sha256": "2d0ce371d2c9405396533e8320dbcd58067deb8959e4137ccb7d0d5853078d6c"
+    },
+    "models/experimental/knn_25d/scaler_25d.joblib": {
+      "path": "models/experimental/knn_25d/scaler_25d.joblib",
+      "bytes": 1167,
+      "sha256": "cc4688ae1d7d8d27ed32a1a9fd8e494f438ba650ef06adb3119d09f72b6fa80d",
+      "python_type": "StandardScaler",
+      "n_features_in_": 25
+    },
+    "models/experimental/knn_25d/wear_classifier_knn_25d.joblib": {
+      "path": "models/experimental/knn_25d/wear_classifier_knn_25d.joblib",
+      "bytes": 3727,
+      "sha256": "41ae67088485741213f0925d281a48e743d43acf3edaa7b66fb92740b5e4e29e",
+      "python_type": "KNeighborsClassifier",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/experimental/knn_31d/label_encoder.joblib": {
+      "path": "models/experimental/knn_31d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/knn_31d/metrics_knn_31d.json": {
+      "path": "models/experimental/knn_31d/metrics_knn_31d.json",
+      "bytes": 5715,
+      "sha256": "1ccc2ea8314d164faeefbbf5662a23dca14d42e559ccc2cbd3f8f0fd123c2e6e"
+    },
+    "models/experimental/knn_31d/scaler_31d.joblib": {
+      "path": "models/experimental/knn_31d/scaler_31d.joblib",
+      "bytes": 1311,
+      "sha256": "27bb8ba0e54aef0c8b61ce242f8ddfff1b271016773a73b12a4d229bf0c6dfe2",
+      "python_type": "StandardScaler",
+      "n_features_in_": 31
+    },
+    "models/experimental/knn_31d/wear_classifier_knn_31d.joblib": {
+      "path": "models/experimental/knn_31d/wear_classifier_knn_31d.joblib",
+      "bytes": 4375,
+      "sha256": "f3d177e42dcce18f7b5a20b7aa3195f1e0207002c5a2b0f7f7bb09db2686d530",
+      "python_type": "KNeighborsClassifier",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/experimental/rf_25d/label_encoder.joblib": {
+      "path": "models/experimental/rf_25d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/rf_25d/metrics_rf_25d.json": {
+      "path": "models/experimental/rf_25d/metrics_rf_25d.json",
+      "bytes": 5506,
+      "sha256": "5f763a389ea30b5954eaa2e80e59c435c1fdc6d27494343b8a58c215dbbf7c51"
+    },
+    "models/experimental/rf_25d/scaler_25d.joblib": {
+      "path": "models/experimental/rf_25d/scaler_25d.joblib",
+      "bytes": 1167,
+      "sha256": "cc4688ae1d7d8d27ed32a1a9fd8e494f438ba650ef06adb3119d09f72b6fa80d",
+      "python_type": "StandardScaler",
+      "n_features_in_": 25
+    },
+    "models/experimental/rf_25d/wear_classifier_rf_25d.joblib": {
+      "path": "models/experimental/rf_25d/wear_classifier_rf_25d.joblib",
+      "bytes": 143953,
+      "sha256": "c6774495b9a642cace201ff6f3b97270401e9467c4f3b29be581b885c3f3fe24",
+      "python_type": "RandomForestClassifier",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/experimental/rf_31d/label_encoder.joblib": {
+      "path": "models/experimental/rf_31d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/rf_31d/metrics_rf_31d.json": {
+      "path": "models/experimental/rf_31d/metrics_rf_31d.json",
+      "bytes": 5691,
+      "sha256": "a7507333645a1ce5003d0432f9792c20e2abec936c949e405e4307a9427aaa72"
+    },
+    "models/experimental/rf_31d/scaler_31d.joblib": {
+      "path": "models/experimental/rf_31d/scaler_31d.joblib",
+      "bytes": 1311,
+      "sha256": "27bb8ba0e54aef0c8b61ce242f8ddfff1b271016773a73b12a4d229bf0c6dfe2",
+      "python_type": "StandardScaler",
+      "n_features_in_": 31
+    },
+    "models/experimental/rf_31d/wear_classifier_rf_31d.joblib": {
+      "path": "models/experimental/rf_31d/wear_classifier_rf_31d.joblib",
+      "bytes": 145713,
+      "sha256": "cb611ac55c7d46a6e5967aa0268e5ff7a6189396700b2ea5905ccae72523a568",
+      "python_type": "RandomForestClassifier",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/experimental/svm_25d/label_encoder.joblib": {
+      "path": "models/experimental/svm_25d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/svm_25d/metrics_svm_25d.json": {
+      "path": "models/experimental/svm_25d/metrics_svm_25d.json",
+      "bytes": 5509,
+      "sha256": "0c12b05af58a3deb610469bca9980373b2c40f2a516ee9e2d107d60b5906559b"
+    },
+    "models/experimental/svm_25d/scaler_25d.joblib": {
+      "path": "models/experimental/svm_25d/scaler_25d.joblib",
+      "bytes": 1167,
+      "sha256": "cc4688ae1d7d8d27ed32a1a9fd8e494f438ba650ef06adb3119d09f72b6fa80d",
+      "python_type": "StandardScaler",
+      "n_features_in_": 25
+    },
+    "models/experimental/svm_25d/wear_classifier_svm_25d.joblib": {
+      "path": "models/experimental/svm_25d/wear_classifier_svm_25d.joblib",
+      "bytes": 7660,
+      "sha256": "3ec499be49d01bd1e727c05c50ebf75be91b385dde7eff638c485e1178f6aa27",
+      "python_type": "CalibratedClassifierCV",
+      "n_features_in_": 25,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "models/experimental/svm_31d/label_encoder.joblib": {
+      "path": "models/experimental/svm_31d/label_encoder.joblib",
+      "bytes": 423,
+      "sha256": "bb2faa0ad0773ddb9f9da9df8ca388d1223a26e4612b0acf793a3c6c349f6feb",
+      "python_type": "LabelEncoder",
+      "classes_": [
+        "good",
+        "moderate",
+        "worn"
+      ]
+    },
+    "models/experimental/svm_31d/metrics_svm_31d.json": {
+      "path": "models/experimental/svm_31d/metrics_svm_31d.json",
+      "bytes": 5694,
+      "sha256": "3f2391ee31879a633893c2740b9c1e80f86ae2c5e70f5052757c6c010ffca501"
+    },
+    "models/experimental/svm_31d/scaler_31d.joblib": {
+      "path": "models/experimental/svm_31d/scaler_31d.joblib",
+      "bytes": 1311,
+      "sha256": "27bb8ba0e54aef0c8b61ce242f8ddfff1b271016773a73b12a4d229bf0c6dfe2",
+      "python_type": "StandardScaler",
+      "n_features_in_": 31
+    },
+    "models/experimental/svm_31d/wear_classifier_svm_31d.joblib": {
+      "path": "models/experimental/svm_31d/wear_classifier_svm_31d.joblib",
+      "bytes": 8716,
+      "sha256": "c8dba602b047f0147e2e136fbc289c891f776ae4daeb5d2a1ca02ec22e72014f",
+      "python_type": "CalibratedClassifierCV",
+      "n_features_in_": 31,
+      "classes_": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  }
+}

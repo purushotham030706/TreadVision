@@ -1,0 +1,113 @@
+{
+  "dataset": "tyre_wear_unbiased",
+  "total_samples": 36,
+  "identical_split_seed": 42,
+  "identical_scaling": "StandardScaler fit in-fold only",
+  "models": {
+    "rf": {
+      "25d": {
+        "test_accuracy": 1.0,
+        "test_wilson_ci_95": [
+          0.7009,
+          1.0
+        ],
+        "repeated_cv_mean": 0.8889,
+        "repeated_cv_std": 0.1757,
+        "locpo_accuracy": 0.9444,
+        "locpo_wilson_ci_95": [
+          0.8186,
+          0.9846
+        ]
+      },
+      "31d": {
+        "test_accuracy": 1.0,
+        "test_wilson_ci_95": [
+          0.7009,
+          1.0
+        ],
+        "repeated_cv_mean": 0.8778,
+        "repeated_cv_std": 0.1753,
+        "locpo_accuracy": 0.9444,
+        "locpo_wilson_ci_95": [
+          0.8186,
+          0.9846
+        ]
+      },
+      "delta_31d_minus_25d": {
+        "test_accuracy": 0.0,
+        "repeated_cv_mean": -0.0111,
+        "locpo_accuracy": 0.0
+      }
+    },
+    "svm": {
+      "25d": {
+        "test_accuracy": 1.0,
+        "test_wilson_ci_95": [
+          0.7009,
+          1.0
+        ],
+        "repeated_cv_mean": 0.8556,
+        "repeated_cv_std": 0.1319,
+        "locpo_accuracy": 0.9167,
+        "locpo_wilson_ci_95": [
+          0.7817,
+          0.9713
+        ]
+      },
+      "31d": {
+        "test_accuracy": 1.0,
+        "test_wilson_ci_95": [
+          0.7009,
+          1.0
+        ],
+        "repeated_cv_mean": 0.8722,
+        "repeated_cv_std": 0.0726,
+        "locpo_accuracy": 0.9167,
+        "locpo_wilson_ci_95": [
+          0.7817,
+          0.9713
+        ]
+      },
+      "delta_31d_minus_25d": {
+        "test_accuracy": 0.0,
+        "repeated_cv_mean": 0.0166,
+        "locpo_accuracy": 0.0
+      }
+    },
+    "knn": {
+      "25d": {
+        "test_accuracy": 0.5556,
+        "test_wilson_ci_95": [
+          0.2667,
+          0.8112
+        ],
+        "repeated_cv_mean": 0.55,
+        "repeated_cv_std": 0.1469,
+        "locpo_accuracy": 0.8611,
+        "locpo_wilson_ci_95": [
+          0.7134,
+          0.9392
+        ]
+      },
+      "31d": {
+        "test_accuracy": 0.5556,
+        "test_wilson_ci_95": [
+          0.2667,
+          0.8112
+        ],
+        "repeated_cv_mean": 0.5889,
+        "repeated_cv_std": 0.1575,
+        "locpo_accuracy": 0.9444,
+        "locpo_wilson_ci_95": [
+          0.8186,
+          0.9846
+        ]
+      },
+      "delta_31d_minus_25d": {
+        "test_accuracy": 0.0,
+        "repeated_cv_mean": 0.0389,
+        "locpo_accuracy": 0.0833
+      }
+    }
+  }
+}

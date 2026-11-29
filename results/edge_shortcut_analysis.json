@@ -1,0 +1,249 @@
+{
+  "dataset": "tyre_wear_unbiased",
+  "n_images": 36,
+  "majority_baseline": 0.3333,
+  "univariate_benchmarks": {
+    "raw_canny_50_150": {
+      "grouped_cv_accuracy": 0.6667,
+      "locpo_accuracy": 0.6667,
+      "spearman_r": -0.8812,
+      "spearman_p": 1.318e-12
+    },
+    "norm_canny_50_150": {
+      "grouped_cv_accuracy": 0.6667,
+      "locpo_accuracy": 0.6667,
+      "spearman_r": -0.7434,
+      "spearman_p": 2.058e-07
+    },
+    "pipe_edge_total": {
+      "grouped_cv_accuracy": 0.6111,
+      "locpo_accuracy": 0.6111,
+      "spearman_r": -0.7991,
+      "spearman_p": 5.142e-09
+    },
+    "pipe_edge_horiz": {
+      "grouped_cv_accuracy": 0.5556,
+      "locpo_accuracy": 0.5556,
+      "spearman_r": -0.7796,
+      "spearman_p": 2.103e-08
+    },
+    "pipe_edge_vert": {
+      "grouped_cv_accuracy": 0.5833,
+      "locpo_accuracy": 0.5833,
+      "spearman_r": -0.7958,
+      "spearman_p": 6.588e-09
+    },
+    "horiz_to_total_ratio": {
+      "grouped_cv_accuracy": 0.5556,
+      "locpo_accuracy": 0.5556,
+      "spearman_r": 0.6927,
+      "spearman_p": 2.85e-06
+    },
+    "vert_to_total_ratio": {
+      "grouped_cv_accuracy": 0.6389,
+      "locpo_accuracy": 0.6389,
+      "spearman_r": 0.7549,
+      "spearman_p": 1.04e-07
+    },
+    "sipe_visibility_freq": {
+      "grouped_cv_accuracy": 0.3889,
+      "locpo_accuracy": 0.3889,
+      "spearman_r": 0.4487,
+      "spearman_p": 0.006059
+    }
+  },
+  "distributions_by_wear_class": {
+    "good": {
+      "n": 12,
+      "raw_canny_mean": 0.05748,
+      "raw_canny_std": 0.00886,
+      "pipe_edge_total_mean": 0.01453,
+      "pipe_edge_total_std": 0.00496,
+      "pipe_edge_horiz_mean": 0.00117,
+      "pipe_edge_vert_mean": 0.01019,
+      "sipe_visibility_freq_mean": 0.2666
+    },
+    "moderate": {
+      "n": 12,
+      "raw_canny_mean": 0.03605,
+      "raw_canny_std": 0.01536,
+      "pipe_edge_total_mean": 0.00271,
+      "pipe_edge_total_std": 0.00131,
+      "pipe_edge_horiz_mean": 0.00039,
+      "pipe_edge_vert_mean": 0.0023,
+      "sipe_visibility_freq_mean": 0.30889
+    },
+    "worn": {
+      "n": 12,
+      "raw_canny_mean": 0.01483,
+      "raw_canny_std": 0.00181,
+      "pipe_edge_total_mean": 0.00172,
+      "pipe_edge_total_std": 0.0013,
+      "pipe_edge_horiz_mean": 0.00025,
+      "pipe_edge_vert_mean": 0.00147,
+      "sipe_visibility_freq_mean": 0.34231
+    }
+  },
+  "distributions_by_pattern": {
+    "bridgestone_turanza_t005": {
+      "good": {
+        "n": 3,
+        "raw_canny_mean": 0.06462,
+        "pipe_edge_total_mean": 0.0188,
+        "pipe_edge_horiz_mean": 0.00152,
+        "pipe_edge_vert_mean": 0.01259
+      },
+      "moderate": {
+        "n": 3,
+        "raw_canny_mean": 0.03694,
+        "pipe_edge_total_mean": 0.00289,
+        "pipe_edge_horiz_mean": 0.00041,
+        "pipe_edge_vert_mean": 0.00243
+      },
+      "worn": {
+        "n": 3,
+        "raw_canny_mean": 0.01587,
+        "pipe_edge_total_mean": 0.00342,
+        "pipe_edge_horiz_mean": 0.00049,
+        "pipe_edge_vert_mean": 0.00293
+      }
+    },
+    "continental_premiumcontact_6": {
+      "good": {
+        "n": 3,
+        "raw_canny_mean": 0.05369,
+        "pipe_edge_total_mean": 0.01317,
+        "pipe_edge_horiz_mean": 0.00098,
+        "pipe_edge_vert_mean": 0.00935
+      },
+      "moderate": {
+        "n": 3,
+        "raw_canny_mean": 0.04077,
+        "pipe_edge_total_mean": 0.00228,
+        "pipe_edge_horiz_mean": 0.00033,
+        "pipe_edge_vert_mean": 0.00194
+      },
+      "worn": {
+        "n": 3,
+        "raw_canny_mean": 0.01173,
+        "pipe_edge_total_mean": 0.00046,
+        "pipe_edge_horiz_mean": 6e-05,
+        "pipe_edge_vert_mean": 0.0004
+      }
+    },
+    "goodyear_efficientgrip_2": {
+      "good": {
+        "n": 3,
+        "raw_canny_mean": 0.04479,
+        "pipe_edge_total_mean": 0.00838,
+        "pipe_edge_horiz_mean": 0.00096,
+        "pipe_edge_vert_mean": 0.00579
+      },
+      "moderate": {
+        "n": 3,
+        "raw_canny_mean": 0.03233,
+        "pipe_edge_total_mean": 0.00242,
+        "pipe_edge_horiz_mean": 0.00036,
+        "pipe_edge_vert_mean": 0.00205
+      },
+      "worn": {
+        "n": 3,
+        "raw_canny_mean": 0.01595,
+        "pipe_edge_total_mean": 0.00151,
+        "pipe_edge_horiz_mean": 0.00023,
+        "pipe_edge_vert_mean": 0.00128
+      }
+    },
+    "michelin_primacy_4": {
+      "good": {
+        "n": 3,
+        "raw_canny_mean": 0.0668,
+        "pipe_edge_total_mean": 0.01778,
+        "pipe_edge_horiz_mean": 0.00123,
+        "pipe_edge_vert_mean": 0.01305
+      },
+      "moderate": {
+        "n": 3,
+        "raw_canny_mean": 0.03418,
+        "pipe_edge_total_mean": 0.00326,
+        "pipe_edge_horiz_mean": 0.00047,
+        "pipe_edge_vert_mean": 0.00277
+      },
+      "worn": {
+        "n": 3,
+        "raw_canny_mean": 0.01576,
+        "pipe_edge_total_mean": 0.00148,
+        "pipe_edge_horiz_mean": 0.00023,
+        "pipe_edge_vert_mean": 0.00125
+      }
+    }
+  },
+  "synthetic_sipe_vs_groove_ablation": {
+    "groove_wear_only_sipes_fixed": {
+      "good": {
+        "raw_canny_50_150": 0.06644,
+        "pipe_edge_total": 0.0118,
+        "pipe_edge_horiz": 0.00202,
+        "pipe_edge_vert": 0.00728
+      },
+      "moderate": {
+        "raw_canny_50_150": 0.06931,
+        "pipe_edge_total": 0.01361,
+        "pipe_edge_horiz": 0.00124,
+        "pipe_edge_vert": 0.00724
+      },
+      "worn": {
+        "raw_canny_50_150": 0.06833,
+        "pipe_edge_total": 0.02554,
+        "pipe_edge_horiz": 0.00105,
+        "pipe_edge_vert": 0.01622
+      }
+    },
+    "sipe_removal_only_grooves_fixed": {
+      "good": {
+        "raw_canny_50_150": 0.06644,
+        "pipe_edge_total": 0.0118,
+        "pipe_edge_horiz": 0.00202,
+        "pipe_edge_vert": 0.00728
+      },
+      "moderate": {
+        "raw_canny_50_150": 0.06541,
+        "pipe_edge_total": 0.0,
+        "pipe_edge_horiz": 0.0,
+        "pipe_edge_vert": 0.0
+      },
+      "worn": {
+        "raw_canny_50_150": 0.01562,
+        "pipe_edge_total": 0.00391,
+        "pipe_edge_horiz": 0.0,
+        "pipe_edge_vert": 0.00391
+      }
+    },
+    "combined_wear": {
+      "good": {
+        "raw_canny_50_150": 0.06644,
+        "pipe_edge_total": 0.0118,
+        "pipe_edge_horiz": 0.00202,
+        "pipe_edge_vert": 0.00728
+      },
+      "moderate": {
+        "raw_canny_50_150": 0.06688,
+        "pipe_edge_total": 0.0,
+        "pipe_edge_horiz": 0.0,
+        "pipe_edge_vert": 0.0
+      },
+      "worn": {
+        "raw_canny_50_150": 0.01562,
+        "pipe_edge_total": 0.00391,
+        "pipe_edge_horiz": 0.0,
+        "pipe_edge_vert": 0.00391
+      }
+    }
+  },
+  "key_finding": "1-D decision tree on raw Canny(50,150) achieves 0.6667 accuracy under both Grouped CV and LOCPO; pipeline edge_total_density achieves 0.6111. In-memory ablation demonstrates that groove wear alone leaves raw Canny nearly constant (0.0664 -> 0.0683), whereas synthetic sipe removal (sipe_alpha=0 for wear>=0.78) drives the entire collapse (0.0664 -> 0.0156). Contrast z-score normalization does not remove this shortcut (still 0.6667).",
+  "limitations": [
+    "Synthetic CAD generator deterministically removes sipes via (wear_level / 0.78)**1.3, creating near-zero edge density for worn tyres.",
+    "Real-world worn tyres retain irregular rubber scuffing, embedded debris, cracking, and lighting shadows rather than clean smooth gray slabs.",
+    "Intensity normalization cannot restore erased geometric sipes, while ratio normalization alters pattern-orientation semantics."
+  ]
+}

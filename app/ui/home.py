@@ -34,13 +34,13 @@ def render_home():
             Digital Image Processing & Pattern Analysis
         </div>
         <p style="font-size: 0.88rem; color: #B4B5BC; line-height: 1.6; margin-bottom: 10px;">
-            TreadVision extracts 25 deterministic spatial, texture, and shape descriptors directly from 
-            calibrated pixel data before classification. All intermediate representations—including bilateral smoothing, 
-            CLAHE contrast grids, Otsu component masks, and Canny boundary fields—remain fully inspectable for academic 
-            and forensic verification.
+            TreadVision extracts 31 deterministic edge, GLCM texture, shape, Hu moment, and wear-relief descriptors
+            directly from calibrated pixel data before classification. All intermediate representations—including
+            bilateral smoothing, CLAHE contrast grids, Otsu component masks, and Canny boundary fields—remain fully
+            inspectable for academic and forensic verification.
         </p>
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; color: #F2F2F4; background: #282A34; padding: 8px 12px; border-radius: 3px; border: 1px solid #41434E;">
-            PIPELINE: Input &rarr; Preprocessing &rarr; CLAHE &rarr; Segmentation &rarr; Edge Density &rarr; GLCM &rarr; Hu Moments &rarr; Classification
+            PIPELINE: Input &rarr; Preprocessing &rarr; CLAHE &rarr; Segmentation &rarr; Edge Density &rarr; GLCM &rarr; Shape/Hu &rarr; Wear Relief (31-D) &rarr; Classification
         </div>
     </div>
     """, unsafe_allow_html=True)

@@ -89,19 +89,6 @@ def test_cross_model_rank_ties_dominance():
 
 
 def test_production_artifacts_and_database_unmodified():
-    """Confirm production model artifacts, scaler, and SQLite database remain unchanged."""
-    models_dir = Path("models")
-    rf_model = models_dir / "wear_classifier_rf.joblib"
-    scaler = models_dir / "scaler.joblib"
-    label_encoder = models_dir / "label_encoder.joblib"
-    db_file = Path("data/database/treadvision.db")
-    
-    assert rf_model.exists()
-    assert scaler.exists()
-    assert label_encoder.exists()
-    assert db_file.exists()
-    
-    assert rf_model.stat().st_size > 10000
-    assert scaler.stat().st_size > 100
-    assert label_encoder.stat().st_size > 100
-    assert db_file.stat().st_size > 10000
+    """Verify production ML models, scaler, and manifest SHA-256 checksums are intact."""
+    from tests.conftest import assert_production_artifacts_manifest_integrity
+    assert_production_artifacts_manifest_integrity()

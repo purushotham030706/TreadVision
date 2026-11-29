@@ -8,7 +8,12 @@ import numpy as np
 import cv2
 from PIL import Image
 
-from app.config import WEAR_DATA_DIR, CANNY_LOW_THRESHOLD, CANNY_HIGH_THRESHOLD
+from app.config import (
+    WEAR_DATA_DIR,
+    WEAR_DATA_UNBIASED_DIR,
+    CANNY_LOW_THRESHOLD,
+    CANNY_HIGH_THRESHOLD,
+)
 from app.image_processing.pipeline import ImageProcessingPipeline
 from app.ml.inference import WearInferenceEngine
 from app.ui.components import render_header, render_feature_table
@@ -50,10 +55,11 @@ def render_analyzer():
                 image_to_process = Image.open(uploaded)
                 image_label = uploaded.name
         else:
+            sample_dir = WEAR_DATA_UNBIASED_DIR if WEAR_DATA_UNBIASED_DIR.exists() else WEAR_DATA_DIR
             sample_options = {
-                "Good / Low Wear — Calibrated Sample G1": WEAR_DATA_DIR / "good" / "tyre_g01_view1.jpg",
-                "Moderately Worn — Calibrated Sample M1": WEAR_DATA_DIR / "moderate" / "tyre_m01_view1.jpg",
-                "Heavily Worn — Calibrated Sample W1": WEAR_DATA_DIR / "worn" / "tyre_w01_view1.jpg",
+                "Good / Low Wear — Synthetic Unbiased CAD (tyre_g01)": sample_dir / "good" / "tyre_g01_view1.jpg",
+                "Moderately Worn — Synthetic Unbiased CAD (tyre_m01)": sample_dir / "moderate" / "tyre_m01_view1.jpg",
+                "Heavily Worn — Synthetic Unbiased CAD (tyre_w01)": sample_dir / "worn" / "tyre_w01_view1.jpg",
             }
             selected_name = st.selectbox(
                 "Reference Sample:",
@@ -255,15 +261,39 @@ def render_analyzer():
     st.markdown("""
     <div style="background: #282A34; border: 1px solid #41434E; border-left: 3px solid #D8125B; border-radius: 4px; padding: 14px 18px; margin-bottom: 20px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 600; color: #D8125B; letter-spacing: 0.08em; margin-bottom: 4px;">
-            MODEL STATUS: Calibrated prototype validation
+            MODEL STATUS: Synthetic CAD prototype validation (unbiased lighting/noise generator)
         </div>
         <div style="font-size: 0.82rem; color: #B4B5BC; line-height: 1.5;">
-            DATASET LIMITATION: Current classifier validation is based on controlled reference images. Real-world performance requires validation against independently collected tyre photographs across manufacturers, lighting conditions, cameras, angles and tread conditions.
+            DATASET LIMITATION: Current classifier validation is based on 36 controlled synthetic CAD images (12 simulated physical tyres across 4 tread patterns in <code>data/raw/tyre_wear_unbiased</code>), NOT real-world tyre photographs. Phase 2 ablation also identified high group-level Spearman correlation between Canny edge density and synthetic wear (&rho; = -0.9461 on raw images), so real-world generalization requires independent photographed tyres.
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     ml_col1, ml_col2 = st.columns([1.5, 1], gap="large")
+    model_metrics = prediction.get("model_metrics") or {}
+    holdout_info = model_metrics.get("primary_holdout", {})
+    rep_cv_info = model_metrics.get("repeated_grouped_cv", {})
+    locpo_info = model_metrics.get("locpo", {})
+
+    holdout_acc = holdout_info.get("accuracy", model_metrics.get("test_accuracy"))
+    holdout_ci = holdout_info.get("wilson_ci_95")
+    cv_mean = rep_cv_info.get("fold_mean_accuracy", model_metrics.get("cv_mean"))
+    cv_std = rep_cv_info.get("fold_std_accuracy")
+    locpo_acc = locpo_info.get("accuracy")
+    locpo_ci = locpo_info.get("wilson_ci_95")
+
+    metrics_summary_html = ""
+    if holdout_acc is not None and cv_mean is not None and locpo_acc is not None:
+        holdout_ci_str = f"[{holdout_ci[0]*100:.1f}%, {holdout_ci[1]*100:.1f}%]" if holdout_ci else "N/A"
+        cv_std_str = f"&plusmn; {cv_std*100:.1f}%" if cv_std is not None else ""
+        locpo_ci_str = f"[{locpo_ci[0]*100:.1f}%, {locpo_ci[1]*100:.1f}%]" if locpo_ci else "N/A"
+        metrics_summary_html = (
+            f"<div style='margin-top: 10px; font-family: \"IBM Plex Mono\", monospace; font-size: 0.74rem; color: #F2F2F4;'>"
+            f"Holdout (n={holdout_info.get('n_test', 9)}): {holdout_acc*100:.1f}% (95% Wilson CI {holdout_ci_str}) &nbsp;|&nbsp; "
+            f"5x4 Grouped CV: {cv_mean*100:.1f}% {cv_std_str} &nbsp;|&nbsp; "
+            f"LOCPO (4 patterns): {locpo_acc*100:.1f}% ({locpo_ci_str})"
+            f"</div>"
+        )
 
     with ml_col1:
         st.markdown(f"""
@@ -275,14 +305,34 @@ def render_analyzer():
                 {prediction['engine']}
             </div>
             <div style="font-size: 0.82rem; color: #B4B5BC; line-height: 1.5;">
-                Model evaluated via StratifiedGroupKFold on physical tyre units to ensure zero image leakage.
-                Input feature vector comprises 25 normalized spatial, texture, and moment coefficients.
+                Model evaluated via group-preserving holdout, repeated StratifiedGroupKFold (5&times;4 folds), and Leave-One-Pattern-Out (LOCPO) on physical tyre units.
+                Input feature vector comprises 31 normalized spatial, texture, shape, Hu moment, and wear-relief coefficients.
             </div>
+            {metrics_summary_html}
             <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; color: #D8125B;">
-                VALIDATION TYPE: CALIBRATED PROTOTYPE REFERENCE
+                VALIDATION TYPE: SYNTHETIC CAD PROTOTYPE (CURRENT UNBIASED ENGINE: RF ONLY; LEGACY SVM/KNN UNAVAILABLE)
             </div>
         </div>
         """, unsafe_allow_html=True)
+
+        compat_matrix = inference_engine.get_compatibility_matrix()
+        if compat_matrix:
+            with st.expander("Model Compatibility & Provenance Matrix (31-D Inference Governance)", expanded=False):
+                compat_rows = [
+                    {
+                        "Model": entry.get("model_type"),
+                        "Status": entry.get("status"),
+                        "Usable": "Yes" if entry.get("usable") else "No",
+                        "Model Dim": entry.get("expected_input_features"),
+                        "Scaler Dim": entry.get("scaler_feature_count"),
+                        "Extractor Dim": entry.get("extractor_feature_count"),
+                        "Order Match": entry.get("feature_ordering_match"),
+                        "Provenance Compatible": entry.get("provenance_compatible"),
+                        "Details": entry.get("reason"),
+                    }
+                    for entry in compat_matrix.values()
+                ]
+                st.dataframe(compat_rows, use_container_width=True, hide_index=True)
 
     with ml_col2:
         probs = prediction.get("probabilities")
