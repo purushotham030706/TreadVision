@@ -1,7 +1,7 @@
 # TreadVision — Public Real-World Tyre Dataset Acquisition & Forensic Audit Report
 
 **Audit Date**: November 10, 2026  
-**Auditor**: TreadVision Research & Machine Learning Team  
+**Auditor**: Purushotham Mahesh (TreadVision Individual Research Project)  
 **Workspace**: `C:\Users\puru\Desktop\IP-Event`  
 **Evaluation Scope**: Dataset Acquisition, Integrity Verification, Metadata Mining, Image Processing Compatibility, and Forensic Tread Analysis Feasibility  
 

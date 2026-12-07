@@ -1,0 +1,37 @@
+PROPRIETARY SOFTWARE LICENSE — TREADVISION ORIGINAL MATERIALS
+
+Copyright © 2026 Purushotham Mahesh. All Rights Reserved.
+
+1. Scope of Original Ownership
+This license applies exclusively to the original source code, system architecture,
+image-processing pipelines, 31-dimensional feature-fusion code, training/inference
+and evaluation scripts, database schema definitions, Streamlit user interface
+implementation, automated tests, documentation, and synthetic CAD generation scripts
+created by Purushotham Mahesh for the TreadVision project ("Original Materials").
+
+2. Restrictions
+Except as otherwise expressly permitted in writing by the copyright holder:
+- No permission is granted to copy, redistribute, sublicense, publish, sell, or
+  create commercial derivative works from the Original Materials.
+- Academic reviewers and authorized evaluators may inspect and execute the software
+  solely for academic assessment and verification.
+
+3. Explicit Exclusions (Third-Party Materials)
+This proprietary copyright notice does NOT claim ownership over, and does NOT alter
+the license terms of, any third-party components included with, referenced by, or
+installed alongside this repository, including without limitation:
+- Open-source Python libraries and dependencies (Apache-2.0, BSD-3-Clause, BSD-2-Clause,
+  MIT, MIT-CMU, PSF, LGPL-2.1, Zlib, CC0-1.0, and Matplotlib License Agreement),
+- External tyre datasets acquired separately under CC BY 4.0 or upstream public licenses
+  (TyreNet, Annotated Tyre Image Dataset, and Digital Images of Defective and Good
+  Condition Tyres),
+- Third-party manufacturer brand names, tyre pattern designations, and vehicle model
+  names referenced factually in the catalogue and synthetic/forensic test metadata, and
+- External web fonts loaded at runtime (Google Fonts: IBM Plex Sans, IBM Plex Mono, Inter).
+
+Refer to THIRD_PARTY_NOTICES.md for exact versions, upstream creators, required
+copyright notices, and license terms applicable to all third-party components.
+
+THE ORIGINAL MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

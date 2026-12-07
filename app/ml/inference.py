@@ -13,6 +13,7 @@ import numpy as np
 
 from app.config import MODELS_DIR, WEAR_CLASSES, WEAR_LABELS
 from app.image_processing.feature_fusion import FEATURE_NAMES
+from app.ml.metrics_registry import get_score_interpretation
 
 
 class WearInferenceEngine:
@@ -254,6 +255,12 @@ class WearInferenceEngine:
                     "predicted_class": pred_class,
                     "label": WEAR_LABELS.get(pred_class, pred_class.title()),
                     "confidence": round(confidence, 3),
+                    "score_type": (
+                        "Uncalibrated RF Tree-Vote Share"
+                        if self.model_type == "rf"
+                        else f"{self.model_type.upper()} Output Score"
+                    ),
+                    "score_interpretation": get_score_interpretation(self.model_type),
                     "probabilities": probabilities,
                     "engine": f"Trained ML Model ({self.model_type.upper()} - {feat_2d.shape[1]}D)",
                     "model_metrics": self.metrics,
@@ -294,6 +301,8 @@ class WearInferenceEngine:
             "predicted_class": pred_class,
             "label": WEAR_LABELS.get(pred_class, pred_class.title()),
             "confidence": round(conf, 3),
+            "score_type": "Heuristic CV Rule Score",
+            "score_interpretation": get_score_interpretation("fallback"),
             "probabilities": probs,
             "engine": "Deterministic CV Feature Engine (No compatible ML weights loaded)",
             "model_metrics": None,

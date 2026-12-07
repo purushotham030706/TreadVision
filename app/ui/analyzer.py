@@ -16,6 +16,7 @@ from app.config import (
 )
 from app.image_processing.pipeline import ImageProcessingPipeline
 from app.ml.inference import WearInferenceEngine
+from app.ml.metrics_registry import get_production_evaluation_summary
 from app.ui.components import render_header, render_feature_table
 
 
@@ -132,6 +133,12 @@ def render_analyzer():
     pred_class = prediction["predicted_class"]
     pred_label = prediction["label"].upper()
     confidence_pct = prediction["confidence"] * 100.0
+    score_heading = "HEURISTIC RULE SCORE" if prediction.get("is_fallback") else "ENSEMBLE VOTE SHARE"
+    score_sublabel = (
+        "Deterministic CV heuristic score (fallback)"
+        if prediction.get("is_fallback")
+        else "Uncalibrated RF tree-vote fraction (150 trees — not model accuracy)"
+    )
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(f"""
@@ -147,10 +154,13 @@ def render_analyzer():
             </div>
             <div style="text-align: right;">
                 <div style="font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: #B4B5BC; font-weight: 600;">
-                    CLASSIFICATION CONFIDENCE
+                    {score_heading}
                 </div>
                 <div style="font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; font-weight: 600; color: #F2F2F4; margin-top: 2px;">
                     {confidence_pct:.1f}%
+                </div>
+                <div style="font-size: 0.7rem; color: #858792; margin-bottom: 2px;">
+                    {score_sublabel}
                 </div>
                 <div style="font-size: 0.74rem; color: #B4B5BC;">
                     Execution Time: <span class="tv-mono">{result.execution_time_ms} ms</span>
@@ -270,10 +280,11 @@ def render_analyzer():
     """, unsafe_allow_html=True)
 
     ml_col1, ml_col2 = st.columns([1.5, 1], gap="large")
+    eval_ssot = get_production_evaluation_summary()
     model_metrics = prediction.get("model_metrics") or {}
-    holdout_info = model_metrics.get("primary_holdout", {})
-    rep_cv_info = model_metrics.get("repeated_grouped_cv", {})
-    locpo_info = model_metrics.get("locpo", {})
+    holdout_info = model_metrics.get("primary_holdout") or eval_ssot.get("primary_holdout", {})
+    rep_cv_info = model_metrics.get("repeated_grouped_cv") or eval_ssot.get("repeated_grouped_cv", {})
+    locpo_info = model_metrics.get("locpo") or eval_ssot.get("locpo", {})
 
     holdout_acc = holdout_info.get("accuracy", model_metrics.get("test_accuracy"))
     holdout_ci = holdout_info.get("wilson_ci_95")
@@ -281,17 +292,22 @@ def render_analyzer():
     cv_std = rep_cv_info.get("fold_std_accuracy")
     locpo_acc = locpo_info.get("accuracy")
     locpo_ci = locpo_info.get("wilson_ci_95")
+    ext_rel = eval_ssot.get("extraction_reliability", {})
 
     metrics_summary_html = ""
     if holdout_acc is not None and cv_mean is not None and locpo_acc is not None:
         holdout_ci_str = f"[{holdout_ci[0]*100:.1f}%, {holdout_ci[1]*100:.1f}%]" if holdout_ci else "N/A"
-        cv_std_str = f"&plusmn; {cv_std*100:.1f}%" if cv_std is not None else ""
+        cv_std_str = f"&plusmn; {cv_std*100:.2f}%" if cv_std is not None else ""
         locpo_ci_str = f"[{locpo_ci[0]*100:.1f}%, {locpo_ci[1]*100:.1f}%]" if locpo_ci else "N/A"
         metrics_summary_html = (
             f"<div style='margin-top: 10px; font-family: \"IBM Plex Mono\", monospace; font-size: 0.74rem; color: #F2F2F4;'>"
-            f"Holdout (n={holdout_info.get('n_test', 9)}): {holdout_acc*100:.1f}% (95% Wilson CI {holdout_ci_str}) &nbsp;|&nbsp; "
-            f"5x4 Grouped CV: {cv_mean*100:.1f}% {cv_std_str} &nbsp;|&nbsp; "
-            f"LOCPO (4 patterns): {locpo_acc*100:.1f}% ({locpo_ci_str})"
+            f"Holdout (n={holdout_info.get('n_test', 9)}, same patterns in train): {holdout_acc*100:.1f}% (95% Wilson CI {holdout_ci_str}) &nbsp;|&nbsp; "
+            f"5x4 Grouped CV: {cv_mean*100:.2f}% {cv_std_str} &nbsp;|&nbsp; "
+            f"LOCPO (4 unseen patterns): {locpo_acc*100:.2f}% ({locpo_ci_str})"
+            f"</div>"
+            f"<div style='margin-top: 4px; font-family: \"IBM Plex Mono\", monospace; font-size: 0.7rem; color: #B4B5BC;'>"
+            f"Batch Feature Extraction Reliability (separate from classification accuracy): "
+            f"{ext_rel.get('valid_vectors', 4035):,}/{ext_rel.get('total_images', 4035):,} ({ext_rel.get('success_rate', 1.0)*100:.1f}%)"
             f"</div>"
         )
 
@@ -338,8 +354,11 @@ def render_analyzer():
         probs = prediction.get("probabilities")
         if probs:
             st.markdown("""
-            <div style="font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: #B4B5BC; font-weight: 600; margin-bottom: 8px;">
-                CLASS PROBABILITIES
+            <div style="font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: #B4B5BC; font-weight: 600; margin-bottom: 4px;">
+                CLASS VOTE DISTRIBUTION (UNCALIBRATED)
+            </div>
+            <div style="font-size: 0.68rem; color: #858792; margin-bottom: 8px;">
+                Raw ensemble tree-vote fractions (not Bayesian posteriors)
             </div>
             """, unsafe_allow_html=True)
             p_good = probs.get("good", 0.0)

@@ -20,6 +20,7 @@ import copy
 from app.config import MODELS_DIR, WEAR_CLASSES
 from app.ml.dataset import WearDataset
 from app.ml.models import get_model
+from app.ml.metrics_registry import get_score_interpretation, resolve_baseline_comparison
 from app.image_processing.feature_fusion import FEATURE_NAMES
 
 
@@ -132,7 +133,7 @@ class ModelTrainer:
                 "9 test views across 3 physical tyres) with 3-fold inner group-aware CV. "
                 "Evaluated separately from earlier exploratory experimental runs."
             ),
-            "probability_interpretation": "Random Forest tree ensemble vote fractions (not empirically calibrated probabilities)",
+            "probability_interpretation": get_score_interpretation(model_type),
             "validation_type": "Calibrated prototype validation",
             "dataset_limitation": (
                 "Current classifier validation is based on controlled reference images. "
@@ -164,7 +165,7 @@ class ModelTrainer:
         if len(records) < 6:
             return {
                 "success": False,
-                "message": "Model training requires labelled tyre images in data/raw/tyre_wear/ (minimum 6 samples needed)."
+                "message": "Model training requires labelled tyre images in data/raw/tyre_wear_unbiased/ (minimum 6 samples needed)."
             }
 
         X, y, groups, _ = self.dataset_manager.build_feature_matrix(records)
@@ -241,30 +242,10 @@ class ModelTrainer:
                 p_fold = m_fold.predict(X_train_scaled[f_val_idx])
                 cv_scores.append(round(float(accuracy_score(y_train[f_val_idx], p_fold)), 4))
 
-        # Load baseline production metrics for comparison (supports unified Phase 3 and legacy schemas)
-        prod_metrics_path = self.models_dir / f"metrics_{model_type}.json"
-        prod_acc = None
-        prod_samples = 36
-        if prod_metrics_path.exists():
-            try:
-                with open(prod_metrics_path, "r", encoding="utf-8") as f:
-                    prod_data = json.load(f)
-                    holdout_sec = prod_data.get("primary_holdout") or prod_data.get("primary_test_split") or {}
-                    prov_sec = prod_data.get("dataset_provenance") or {}
-                    prod_acc = (
-                        prod_data.get("accuracy")
-                        or prod_data.get("test_accuracy")
-                        or holdout_sec.get("accuracy")
-                        or holdout_sec.get("test_accuracy")
-                    )
-                    if prov_sec.get("total_samples") is not None:
-                        prod_samples = prov_sec["total_samples"]
-                    elif prod_data.get("total_samples") is not None:
-                        prod_samples = prod_data["total_samples"]
-                    else:
-                        prod_samples = prod_data.get("train_samples", 27) + prod_data.get("test_samples", 9)
-            except Exception:
-                pass
+        # Resolve baseline production metrics cleanly via SSOT (never mix CV vs holdout)
+        base_info = resolve_baseline_comparison(models_dir=self.models_dir, model_type=model_type)
+        prod_acc = base_info["baseline_holdout_accuracy"]
+        prod_samples = base_info["baseline_samples"]
 
         candidate_metrics = {
             "model_type": model_type,
@@ -279,8 +260,12 @@ class ModelTrainer:
             "candidate_cv_mean": round(float(np.mean(cv_scores)), 4) if cv_scores else None,
             "confusion_matrix": cand_cm,
             "baseline_accuracy": prod_acc,
+            "baseline_cv_mean": base_info["baseline_cv_mean"],
+            "baseline_locpo_accuracy": base_info["baseline_locpo_accuracy"],
+            "baseline_protocol": base_info["baseline_protocol"],
             "baseline_samples": prod_samples,
             "accuracy_delta": round(cand_acc - prod_acc, 4) if prod_acc is not None else 0.0,
+            "score_interpretation": get_score_interpretation(model_type),
             "classes": WEAR_CLASSES,
             "generalization_note": (
                 "A larger dataset does not inherently guarantee improved out-of-distribution generalisation. "

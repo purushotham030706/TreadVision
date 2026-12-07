@@ -218,22 +218,23 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
     r_b.font.size = Pt(10)
     r_b.font.italic = True
 
-    # Student names layout in cover
+    # Author name layout in cover
     team = subject_config["team"]
     num_students = len(team)
-    rows_needed = (num_students + 1) // 2
-    t_std = c_cov.add_table(rows=rows_needed, cols=2)
+    cols_needed = 1 if num_students == 1 else 2
+    rows_needed = 1 if num_students == 1 else (num_students + 1) // 2
+    t_std = c_cov.add_table(rows=rows_needed, cols=cols_needed)
     t_std.alignment = WD_TABLE_ALIGNMENT.CENTER
     for idx, member in enumerate(team):
-        r_i = idx // 2
-        c_i = idx % 2
+        r_i = idx // cols_needed
+        c_i = idx % cols_needed
         cell = t_std.cell(r_i, c_i)
-        cell.width = Inches(2.9)
+        cell.width = Inches(5.8 if cols_needed == 1 else 2.9)
         p_c = cell.paragraphs[0]
         format_paragraph(p_c, space_before=1, space_after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
         r_m = p_c.add_run(f"{member['name']}\n({member['usn']})")
         r_m.font.name = "Times New Roman"
-        r_m.font.size = Pt(10)
+        r_m.font.size = Pt(10.5 if cols_needed == 1 else 10)
         r_m.font.bold = True
 
     # Guide details
@@ -331,33 +332,49 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
 
     # 3. DECLARATION
     add_heading_1(doc, "DECLARATION")
-    add_body_p(
-        doc,
-        f"We, the undersigned students of Fifth Semester Bachelor of Engineering in Computer Science and Engineering, "
-        f"S J College of Engineering, JSS Science and Technology University, Mysuru, hereby declare that the mini-project work "
-        f"entitled “{subject_config['title']}” has been independently carried out by us under the guidance of Dr. Trisiladevi C. Nagavi, "
-        f"Associate Professor, Department of Computer Science and Engineering, in partial fulfillment of the requirements for the course "
-        f"{subject_config['course_name']} ({subject_config['course_code']}).",
-        space_before=6, space_after=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY
-    )
-    add_body_p(
-        doc,
-        "We further declare that the work reported herein is original and has not been submitted previously in part or in full "
-        "for the award of any other degree, diploma, or certificate at this or any other university. All established libraries, "
-        "algorithms, and academic literature referenced during the course of this work have been properly acknowledged and cited "
-        "in accordance with academic integrity guidelines.",
-        space_before=0, space_after=24, align=WD_ALIGN_PARAGRAPH.JUSTIFY
-    )
+    decl_pronoun = "I, " + team_str + "," if num_students == 1 else "We, the undersigned students"
+    decl_subj = "have independently carried out" if num_students == 1 else f"hereby declare that the mini-project work entitled “{subject_config['title']}” has been independently carried out by us"
+    if num_students == 1:
+        decl_text = (
+            f"I, {team_str}, a Fifth Semester student of Bachelor of Engineering in Computer Science and Engineering, "
+            f"S J College of Engineering, JSS Science and Technology University, Mysuru, hereby declare that the project work "
+            f"entitled “{subject_config['title']}” has been independently carried out by me under the guidance of Dr. Trisiladevi C. Nagavi, "
+            f"Associate Professor, Department of Computer Science and Engineering, in partial fulfillment of the requirements for the course "
+            f"{subject_config['course_name']} ({subject_config['course_code']})."
+        )
+        orig_text = (
+            "I further declare that the work reported herein is original and has not been submitted previously in part or in full "
+            "for the award of any other degree, diploma, or certificate at this or any other university. All established libraries, "
+            "third-party datasets, algorithms, and academic literature referenced during the course of this work have been properly acknowledged and cited "
+            "in accordance with academic integrity guidelines."
+        )
+    else:
+        decl_text = (
+            f"We, the undersigned students of Fifth Semester Bachelor of Engineering in Computer Science and Engineering, "
+            f"S J College of Engineering, JSS Science and Technology University, Mysuru, hereby declare that the mini-project work "
+            f"entitled “{subject_config['title']}” has been independently carried out by us under the guidance of Dr. Trisiladevi C. Nagavi, "
+            f"Associate Professor, Department of Computer Science and Engineering, in partial fulfillment of the requirements for the course "
+            f"{subject_config['course_name']} ({subject_config['course_code']})."
+        )
+        orig_text = (
+            "We further declare that the work reported herein is original and has not been submitted previously in part or in full "
+            "for the award of any other degree, diploma, or certificate at this or any other university. All established libraries, "
+            "algorithms, and academic literature referenced during the course of this work have been properly acknowledged and cited "
+            "in accordance with academic integrity guidelines."
+        )
 
-    t_dec = doc.add_table(rows=rows_needed, cols=2)
+    add_body_p(doc, decl_text, space_before=6, space_after=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
+    add_body_p(doc, orig_text, space_before=0, space_after=24, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
+
+    t_dec = doc.add_table(rows=rows_needed, cols=cols_needed)
     t_dec.alignment = WD_TABLE_ALIGNMENT.CENTER
     for idx, member in enumerate(team):
-        r_i = idx // 2
-        c_i = idx % 2
+        r_i = idx // cols_needed
+        c_i = idx % cols_needed
         cell = t_dec.cell(r_i, c_i)
-        cell.width = Inches(3.1)
+        cell.width = Inches(6.2 if cols_needed == 1 else 3.1)
         p = cell.paragraphs[0]
-        format_paragraph(p, space_before=14, space_after=4, align=WD_ALIGN_PARAGRAPH.LEFT)
+        format_paragraph(p, space_before=14, space_after=4, align=WD_ALIGN_PARAGRAPH.RIGHT if cols_needed == 1 else WD_ALIGN_PARAGRAPH.LEFT)
         p.add_run(f"___________________________\n{member['name']}\nUSN: {member['usn']}\n").bold = True
 
     p_dt = doc.add_paragraph()
@@ -388,13 +405,13 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
     add_body_p(
         doc,
         "The successful completion of this academic project has been made possible through the guidance, "
-        "support, and encouragement extended to us by several individuals and the academic institution. "
-        "We wish to express our deep gratitude and heartfelt thanks to all who contributed to the realization of this endeavor.",
+        "support, and encouragement extended to me by my faculty advisors and academic institution. "
+        "I wish to express my deep gratitude and heartfelt thanks to all who supported the realization of this endeavor.",
         space_before=6, space_after=8, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     add_body_p(
         doc,
-        "First and foremost, we express our profound gratitude to our project guide and Course In-Charge, "
+        "First and foremost, I express my profound gratitude to my project guide and Course In-Charge, "
         "Dr. Trisiladevi C. Nagavi, Associate Professor, Department of Computer Science and Engineering, for her "
         "invaluable guidance, constructive suggestions, and continuous encouragement throughout all phases of this work. "
         "Her rigorous standards of academic integrity, technical depth, and methodical feedback were instrumental in shaping "
@@ -403,36 +420,36 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
     )
     add_body_p(
         doc,
-        "We extend our sincere thanks to Dr. Srinath S., Professor and Head, Department of Computer Science and Engineering, "
+        "I extend my sincere thanks to Dr. Srinath S., Professor and Head, Department of Computer Science and Engineering, "
         "for providing excellent infrastructural facilities, technical resources, and an encouraging academic environment.",
         space_before=0, space_after=8, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     add_body_p(
         doc,
-        "We are also thankful to our respected Principal, Dr. C. Nataraju, for his leadership and administrative support. "
-        "Finally, we thank our faculty members, laboratory staff, families, and student colleagues for their unwavering support.",
+        "I am also thankful to our respected Principal, Dr. C. Nataraju, for his leadership and administrative support. "
+        "Finally, I thank my family, faculty members, and laboratory staff for their unwavering support.",
         space_before=0, space_after=16, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     p_sig = doc.add_paragraph()
     format_paragraph(p_sig, space_before=8, space_after=0, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    p_sig.add_run("Project Team Members\n" + ", ".join([m['name'] for m in team])).bold = True
+    sig_heading = "Project Author\n" if num_students == 1 else "Project Authors\n"
+    p_sig.add_run(sig_heading + ", ".join([m['name'] for m in team])).bold = True
 
     doc.add_page_break()
 
-    # 6. TEAM DETAILS & PHOTO CONTAINER
-    add_heading_1(doc, "PROJECT TEAM & CONTRIBUTION ALLOCATION")
+    # 6. AUTHOR DETAILS & CONTRIBUTION SUMMARY
+    add_heading_1(doc, "AUTHOR PROFILE & INDIVIDUAL CONTRIBUTION")
     add_body_p(
         doc,
-        f"The TreadVision {subject_config['subject_short']} project was executed by a collaborative engineering team "
-        f"from the Department of Computer Science and Engineering, JSS Science and Technology University, Mysuru. "
-        f"To reflect technical contributions accurately and transparently, specific functional roles and verified deliverables "
-        f"are documented in Table 1 below.",
+        f"The TreadVision {subject_config['subject_short']} project was individually designed and developed by Purushotham Mahesh "
+        f"in the Department of Computer Science and Engineering, JSS Science and Technology University, Mysuru. "
+        f"Verified responsibilities, engineering scope, and deliverables are documented in Table 1 below.",
         space_before=4, space_after=10, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
     p_tbl = doc.add_paragraph()
     format_paragraph(p_tbl, space_before=4, space_after=4, align=WD_ALIGN_PARAGRAPH.LEFT)
-    r_t = p_tbl.add_run("Table 1: Team Member Roles and Verified Academic Contributions")
+    r_t = p_tbl.add_run("Table 1: Author Role and Verified Academic Deliverables")
     r_t.font.name = "Times New Roman"
     r_t.font.size = Pt(10.5)
     r_t.font.bold = True
@@ -440,9 +457,9 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
     t_team = doc.add_table(rows=len(team) + 1, cols=4)
     t_team.alignment = WD_TABLE_ALIGNMENT.CENTER
     style_table_header(t_team.rows[0], [1.3, 1.1, 1.4, 2.45])
-    t_team.rows[0].cells[0].paragraphs[0].text = "Student Name"
+    t_team.rows[0].cells[0].paragraphs[0].text = "Author Name"
     t_team.rows[0].cells[1].paragraphs[0].text = "USN"
-    t_team.rows[0].cells[2].paragraphs[0].text = "Functional Role"
+    t_team.rows[0].cells[2].paragraphs[0].text = "Role"
     t_team.rows[0].cells[3].paragraphs[0].text = "Core Responsibilities & Deliverables"
 
     for idx, member in enumerate(team, 1):
@@ -455,28 +472,13 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
         row.cells[2].paragraphs[0].runs[0].font.bold = True
         row.cells[3].paragraphs[0].text = member["contrib"]
 
-    # Photograph Container Box
+    # Individual Author Record Note
     p_ph = doc.add_paragraph()
-    format_paragraph(p_ph, space_before=16, space_after=4, align=WD_ALIGN_PARAGRAPH.CENTER)
-    r_ph = p_ph.add_run("Team Photograph Container")
+    format_paragraph(p_ph, space_before=16, space_after=4, align=WD_ALIGN_PARAGRAPH.LEFT)
+    r_ph = p_ph.add_run("Copyright © 2026 Purushotham Mahesh. All Rights Reserved. Third-party libraries and datasets are credited in THIRD_PARTY_NOTICES.md.")
     r_ph.font.name = "Times New Roman"
     r_ph.font.size = Pt(10)
-    r_ph.font.bold = True
     r_ph.font.italic = True
-
-    tbl_photo = doc.add_table(rows=1, cols=1)
-    tbl_photo.alignment = WD_TABLE_ALIGNMENT.CENTER
-    c_ph = tbl_photo.cell(0, 0)
-    c_ph.width = Inches(5.0)
-    set_cell_background(c_ph, "F1F5F9")
-    set_cell_margins(c_ph, top=700, bottom=700, left=400, right=400)
-    p_box = c_ph.paragraphs[0]
-    format_paragraph(p_box, space_before=0, space_after=0, align=WD_ALIGN_PARAGRAPH.CENTER)
-    r_box = p_box.add_run("[ AFFIX 3.5” × 5.0” GLOSSY GROUP PHOTOGRAPH HERE ]\n\nDepartment of Computer Science & Engineering, JSS STU, Mysuru")
-    r_box.font.name = "Times New Roman"
-    r_box.font.size = Pt(10)
-    r_box.font.color.rgb = RGBColor(100, 116, 139)
-    r_box.font.bold = True
 
     doc.add_page_break()
 
@@ -493,7 +495,7 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
         ("Declaration", "iii"),
         ("Abstract", "iv"),
         ("Acknowledgement", "v"),
-        ("Project Team & Contribution Allocation", "vi"),
+        ("Author Profile & Individual Contribution", "vi"),
         ("List of Figures", "viii"),
         ("List of Tables", "ix"),
         ("Chapter 1: Introduction", "1"),
@@ -528,11 +530,11 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
         ("Figure 4.2", "Classical Digital Image Processing 10-Stage Feature Extraction Pipeline", "10"),
         ("Figure 4.3", "Representative Calibrated Synthetic Tyre Tread Wear States (Good, Moderate, Worn)", "11"),
         ("Figure 4.4", "Multi-Criteria Forensic Tread Impression Similarity Matching Workflow", "12"),
-        ("Figure 5.1", "Relational Database Entity-Relationship (ER) Diagram and Relational Associations", "15"),
+        ("Figure 5.1", "Relational Database Entity-Relationship (ER) Diagram (12 Tables, 1 View, 2 Triggers)", "15"),
         ("Figure 6.1", subject_config["fig6_1_title"], "18"),
         ("Figure 6.2", subject_config["fig6_2_title"], "20"),
         ("Figure 6.3", subject_config["fig6_3_title"], "22"),
-        ("Figure 7.1", "Optical Perturbation Robustness Testing Under Controlled Environmental Shifts", "25"),
+        ("Figure 7.1", "Live Optical Perturbation Robustness Audit (18 Runs on Unbiased CAD Imagery)", "25"),
     ]
     t_lof = doc.add_table(rows=len(figures_list) + 1, cols=3)
     t_lof.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -551,13 +553,13 @@ def build_preliminary_pages(doc, subject_config: dict, assets_dir: Path):
     add_body_p(doc, "", space_before=12, space_after=4)
     add_heading_1(doc, "LIST OF TABLES")
     tables_list = [
-        ("Table 1.1", "Team Member Roles and Verified Academic Contributions", "vi"),
+        ("Table 1.1", "Author Role and Verified Academic Deliverables", "vi"),
         ("Table 3.1", "Functional and Non-Functional Engineering Requirements Specification", "7"),
         ("Table 4.1", "Relational Database Schema Entities and Cardinality Specifications", "16"),
         ("Table 6.1", subject_config["tbl6_1_title"], "19"),
         ("Table 6.2", subject_config["tbl6_2_title"], "21"),
         ("Table 6.3", subject_config["tbl6_3_title"], "23"),
-        ("Table 7.1", "Automated Pytest Test Suite Execution Breakdown (116 Passing Tests)", "24"),
+        ("Table 7.1", "Automated Pytest Test Suite Execution Breakdown (147 Collected Tests, 18 Modules)", "24"),
         ("Table 7.2", "Model Performance Across Anti-Leakage Cross-Validation and Benchmarks", "26"),
     ]
     t_lot = doc.add_table(rows=len(tables_list) + 1, cols=3)

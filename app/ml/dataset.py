@@ -11,7 +11,7 @@ import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import LabelEncoder
 
-from app.config import WEAR_DATA_DIR, WEAR_CLASSES
+from app.config import WEAR_DATA_DIR, WEAR_DATA_UNBIASED_DIR, WEAR_CLASSES
 from app.image_processing.pipeline import ImageProcessingPipeline
 from app.image_processing.feature_fusion import FEATURE_NAMES
 
@@ -22,8 +22,11 @@ class WearDataset:
     label encoding, and leakage-free stratified group splitting.
     """
 
-    def __init__(self, data_dir: Path = WEAR_DATA_DIR):
-        self.data_dir = data_dir
+    def __init__(self, data_dir: Optional[Path] = None):
+        if data_dir is not None:
+            self.data_dir = Path(data_dir)
+        else:
+            self.data_dir = WEAR_DATA_UNBIASED_DIR if WEAR_DATA_UNBIASED_DIR.exists() else WEAR_DATA_DIR
         self.pipeline = ImageProcessingPipeline(target_size=(512, 512))
         self.label_encoder = LabelEncoder()
         self.label_encoder.fit(WEAR_CLASSES)

@@ -6,7 +6,7 @@ Downloads and verifies the three official Mendeley Data tyre datasets:
 2. Annotated Tyre Image Dataset (Mendeley DOI: 10.17632/dfzbm2ktss.1)
 3. Digital Images of Defective and Good Condition Tyres (Mendeley DOI: 10.17632/bn7ch8tvyp.1)
 
-Author: TreadVision Team
+Author: Purushotham Mahesh
 Date: November 2026
 """
 import sys

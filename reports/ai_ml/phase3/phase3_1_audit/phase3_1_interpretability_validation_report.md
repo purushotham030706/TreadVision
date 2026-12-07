@@ -230,4 +230,4 @@ git status                       : Clean working tree (zero staged files, no com
 - **Complete Test Suite**: **87 / 87 passed** (`pytest tests/`)
 
 ---
-*Report authored and certified by TreadVision AI/ML Research Team for Phase 3.1.1.*
+*Report authored and certified by Purushotham Mahesh for Phase 3.1.1.*

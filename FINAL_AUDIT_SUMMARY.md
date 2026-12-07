@@ -1,19 +1,19 @@
-# TreadVision — Pre-Submission Audit, Technical Reconciliation & Team Allocation Report
+# TreadVision — Pre-Submission Audit, Technical Reconciliation & Authorship Summary
 
 **Document**: `FINAL_AUDIT_SUMMARY.md`  
-**Date**: November 15, 2026  
+**Date**: November 15, 2026 *(Authorship metadata corrected Dec 2026)*  
 **Institution**: S J College of Engineering (SJCE), JSS Science and Technology University, Mysuru  
 **Department**: Department of Computer Science and Engineering  
 **Course**: Image Processing and Computer Vision (24CS551)  
 **Academic Year / Semester**: V Semester B.E. (CSE), Academic Year 2026  
-**Project Group & Section**: Group 1, Section D  
+**Author & Sole Developer**: Purushotham Mahesh (`01JST24UCS112`)  
 **Deliverables Directory**: `C:\Users\puru\Desktop\IP-Event\final_submission\`
 
 ---
 
 ## 1. Executive Summary & Verification Status
 
-This document certifies the pre-submission technical audit, consistency reconciliation, and team contribution allocation for the **TreadVision** academic project.
+This document certifies the historical pre-submission technical audit and consistency reconciliation for **TreadVision**, an individually authored project by **Purushotham Mahesh (`01JST24UCS112`)**.
 
 - **Final Academic Report (`TreadVision_Final_Report.docx` & `.pdf`)**: Exactly **30 pages** (meets the departmental 25–30 page requirement).
 - **Final Presentation (`TreadVision_Final_Presentation.pptx`)**: Exactly **14 slides** (meets the 12–15 slide viva/presentation requirement).
@@ -32,8 +32,8 @@ This document certifies the pre-submission technical audit, consistency reconcil
 | **4** | **SHAP Interpretability** | Need to ensure attribution values are not interpreted as causal or calibrated probabilities. | Decomposed across all **36 synthetic samples** and **31 features**. Clarified that mean absolute SHAP attributions represent model decision tree vote contributions, not physical causation. Tree vote shares are uncalibrated decision fractions. TreeExplainer reconstruction error verified $< 3.2 \times 10^{-16}$. | Report: pp. 15–17 (Section 4.4); Slide 12 |
 | **5** | **Forensic Matcher Positioning** | Previous descriptions required caution regarding legal identification claims. | Strictly characterized as a **comparative pattern similarity and investigative triage ranking tool** ($D_{\text{total}} = 0.50 D_{\text{edge}} + 0.30 D_{\text{texture}} + 0.20 D_{\text{shape}}$). Explicitly disclaims legal certainty or automated forensic identification. | Report: pp. 11, 18 (Section 3.6, 4.5); Slide 9 |
 | **6** | **Dataset Ground Truth Decoupling** | Public datasets could be confused with continuous wear depth measurements. | Maintained explicit boundary: (1) Synthetic CAD images have verified millimeter wear depths; (2) Public datasets (TyreNet, Mendeley) have binary structural defect labels; (3) Vehicle mileage readings represent usage intervals, not physical tread depth. | Report: p. 19 (Section 4.6) |
-| **7** | **Academic References Audit** | Foundational Random Forest citation and dataset sources were missing; duplicates needed removal. | Added **Breiman (2001)** for Random Forests and peer-reviewed citation for **TyreNet (Khan et al., 2023)**. Cleaned and alphabetically arranged all 22 verified academic references. | Report: p. 22 (References) |
-| **8** | **Team Role Allocation** | Previous contribution table suggested equal distribution without reflecting actual project leadership. | Replaced with verified functional role allocation reflecting that **Purushotham Mahesh** served as Project Lead & Lead Developer, conceiving the architecture and executing the majority of implementation, research, and integration. Gaurang Luthra, Aditya G, and Shaurya Kumar are documented in supporting engineering roles. | Report: p. vi; Slide 1 |
+| **7** | **Academic References Audit** | Foundational Random Forest citation and dataset sources were missing; duplicates needed removal. | Added **Breiman (2001)** for Random Forests and corrected **TyreNet** attribution to **Mahendrada & Parameswaran (2024)** (`DOI: 10.17632/32b5vfj6tc.1`, CC BY 4.0). | Report: p. 22 (References) |
+| **8** | **Authorship Attribution** | Earlier academic presentation drafts contained placeholder group/team listings. | Corrected to reflect verified individual authorship: **Purushotham Mahesh (`01JST24UCS112`)** solely designed, implemented, tested, and integrated all TreadVision modules. | Report & Repository Attribution |
 
 ---
 
@@ -63,29 +63,22 @@ Overall Out-of-Fold Performance:
 
 ---
 
-## 4. Final Team Role Allocation & Contribution Table
+## 4. Author & Sole Contribution Summary
 
-The finalized contribution table embedded on **Page vi** of [`TreadVision_Final_Report.docx`](file:///c:/Users/puru/Desktop/IP-Event/final_submission/TreadVision_Final_Report.docx) and **Slide 1** of [`TreadVision_Final_Presentation.pptx`](file:///c:/Users/puru/Desktop/IP-Event/final_submission/TreadVision_Final_Presentation.pptx) is:
+TreadVision was conceived, architected, implemented, tested, and documented individually by:
 
-| Student Name | USN | Designation / Functional Role | Core Responsibilities & Verified Deliverables |
+| Student Name | USN | Designation / Role | Core Responsibilities & Deliverables |
 | :--- | :--- | :--- | :--- |
-| **Purushotham Mahesh** | `01JST24UCS112` | **Project Lead & Lead Developer** | Led end-to-end architecture; developed 10-stage vision pipeline, 31-D feature engineering, Random Forest wear classifier, SHAP explainability, and full system integration. |
-| **Gaurang Luthra** | `01JST24UCS039` | **Computer Vision & Image Processing Engineer** | Assisted with classical vision pipeline verification, edge detection parameter testing, bilateral/CLAHE filter review, and preprocessing documentation. |
-| **Aditya G** | `02JST24UCS005` | **Testing & Quality Assurance Engineer** | Assisted with unit and integration test suite execution (97 tests), controlled optical perturbation robustness logging, and model evaluation verification. |
-| **Shaurya Kumar** | `02JST24UCS101` | **Database & Backend Developer** | Assisted with SQLite relational database setup, vehicle fitment reference schema population, and forensic pattern retrieval query verification. |
+| **Purushotham Mahesh** | `01JST24UCS112` | **Sole Author & Lead Developer** | End-to-end architecture; 10-stage vision pipeline, 31-D feature engineering, Random Forest wear classifier & anti-leakage evaluation, SHAP explainability, SQLite relational schema & forensic matcher, Streamlit UI, and automated test suite. |
 
 ---
 
-## 5. Items Requiring Physical Manual Action (Placeholders Provided)
+## 5. Historical Physical Academic Submission Placeholders
 
-The following items are intentionally left as physical placeholders for the team:
-1. **Outer Cover Page (Page i)**: Must be printed on the departmentally prescribed **light blue** sheet.
-2. **College Certificate (Page ii)**: Blank signature placeholders for:
-   - Project Guide: Dr. Trisiladevi C. Nagavi, Associate Professor
-   - Head of Department: Dr. Srinath S., Professor and Head
-   - Principal: Principal, S J College of Engineering
-3. **Student Declaration (Page iii)**: Blank signature lines above the printed names and USNs of all four team members.
-4. **Group Photograph (Page vi)**: A designated $3.5" \times 5.0"$ grey bordered container box ready for the team's glossy physical group photograph.
+For institutional print formatting at SJCE, JSS STU, Mysuru:
+1. **Outer Cover Page (Page i)**: Printed on departmental light blue sheet.
+2. **College Certificate (Page ii)**: Faculty signature blocks (`Dr. Trisiladevi C. Nagavi`, `Dr. Srinath S.`, Principal, S J College of Engineering).
+3. **Student Declaration (Page iii)**: Signature block for Purushotham Mahesh (`01JST24UCS112`).
 
 ---
 

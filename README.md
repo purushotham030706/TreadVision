@@ -4,10 +4,10 @@
 **TreadVision: Intelligent Tyre Tread Analysis, Forensic Tread Matching and Vehicle Fitment Intelligence Using Image Processing, Machine Learning, and Explainable AI (XAI)**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Tests Passing](https://img.shields.io/badge/tests-136%20passed-brightgreen.svg)](https://pytest.org/)
+[![Tests Passing](https://img.shields.io/badge/tests-147%20passed-brightgreen.svg)](https://pytest.org/)
 [![UI](https://img.shields.io/badge/interface-Streamlit-red.svg)](https://streamlit.io/)
 [![DBMS](https://img.shields.io/badge/database-SQLite%203%20%7C%20ACID-blue.svg)](https://www.sqlite.org/)
-[![License](https://img.shields.io/badge/license-Academic%20Project-lightgrey.svg)]()
+[![License: Proprietary](https://img.shields.io/badge/license-All%20Rights%20Reserved-red.svg)](LICENSE)
 
 ---
 
@@ -37,7 +37,7 @@ TreadVision is organized into four core production application modules and an of
   |
   +---> [1] Tyre Tread Analyzer (Inspection Station)
   |         10-stage DIP pipeline, 31-D feature extraction, and Random Forest
-  |         wear classification (Good / Moderate / Worn) with ensemble vote confidence.
+  |         wear classification (Good / Moderate / Worn) with uncalibrated RF tree-vote share.
   |
   +---> [2] Tyre Replacement Advisor (Decision Support)
   |         Predictive replacement schedules, legal compliance checks (1.6 mm),
@@ -76,7 +76,7 @@ flowchart TD
     H --> H1["5 Edge Density & Orientation Features"]
     H --> H2["6 GLCM Texture Descriptors"]
     H --> H3["14 Morphological & Hu Invariant Moments"]
-    H --> H4["6 Physical Wear-Specific Relief Descriptors"]
+    H --> H4["6 Engineered Wear-Related Descriptors"]
     
     H1 & H2 & H3 & H4 --> I["Unified 31-D Feature Vector"]
     
@@ -171,7 +171,7 @@ The feature extraction engine ([`app/image_processing/feature_fusion.py`](file:/
 To prevent nuisance shortcut learning (where legacy synthetic brightness/noise correlated with wear labels), an updated unbiased synthetic benchmark ([`data/raw/tyre_wear_unbiased/`](file:///c:/Users/puru/Desktop/IP-Event/data/raw/tyre_wear_unbiased)) and strict evaluation suite ([`scripts/evaluate.py`](file:///c:/Users/puru/Desktop/IP-Event/scripts/evaluate.py)) were executed in isolation ([`models/experimental/`](file:///c:/Users/puru/Desktop/IP-Event/models/experimental), [`results/metrics.json`](file:///c:/Users/puru/Desktop/IP-Event/results/metrics.json)):
 
 > [!WARNING]
-> **Methodological & Domain Scope**: The 36-image wear benchmark evaluates **only 4 synthetic CAD patterns** (Michelin Primacy 4, Continental PremiumContact 6, Bridgestone Turanza T005, Goodyear EfficientGrip 2). All 6 patterns in [`data/raw/forensic/reference_patterns/`](file:///c:/Users/puru/Desktop/IP-Event/data/raw/forensic/reference_patterns) (adding Pirelli P-Zero and Apollo Alnac 4G) are used in the **Forensic Pattern Matcher**, whereas only the 4 wear patterns are included in classification and LOCPO evaluation (see [`results/pattern_accounting.json`](file:///c:/Users/puru/Desktop/IP-Event/results/pattern_accounting.json)). Furthermore, while pixel intensity/noise shortcuts are decoupled, procedural sipe removal still leaves an **edge-density geometric proxy (66.67% 1-D image-level accuracy; group Spearman $\rho = -0.9461$, group permutation $p = 0.0002$ across $n=12$ tyres)**; shortcut learning is **not** completely eliminated.
+> **Methodological & Domain Scope**: The 36-image wear benchmark evaluates **only 4 synthetic CAD patterns** (Michelin Primacy 4, Continental PremiumContact 6, Bridgestone Turanza T005, Goodyear EfficientGrip 2). All 6 patterns in [`data/raw/forensic/reference_patterns/`](file:///c:/Users/puru/Desktop/IP-Event/data/raw/forensic/reference_patterns) (adding **Pirelli Cinturato P7** and **Hankook Ventus Prime 4**) are used in the **Forensic Pattern Matcher**, whereas only the 4 wear patterns are included in classification and LOCPO evaluation (see [`results/pattern_accounting.json`](file:///c:/Users/puru/Desktop/IP-Event/results/pattern_accounting.json)). Furthermore, while pixel intensity/noise shortcuts are decoupled, procedural sipe removal still leaves an **edge-density geometric proxy (66.67% 1-D image-level accuracy; group Spearman $\rho = -0.9461$, group permutation $p = 0.0002$ across $n=12$ tyres)**; shortcut learning is **not** completely eliminated. Note also that adding 6 engineered wear-related descriptors did **not** improve RF generalization over 25-D (`94.44%` LOCPO for both; `88.89%` vs `87.78%` CV).
 
 | Model (Experimental) | Dim | Holdout Split ($n=9$, 95% Wilson CI)* | Repeated 4-Fold Grouped CV (20 folds) | LOCPO ($N=36$, 95% Wilson CI) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -194,35 +194,22 @@ Holding out all 9 views of an entire synthetic CAD pattern family ($N=36$, $k=4$
 
 ---
 
-## 7. Explainable AI: SHAP Framework (Historical Pre-Phase-1 Research Artifact)
+## 7. Explainable AI: Production TreeSHAP & Historical Reference
+
+### Active Production 150-Tree RF TreeSHAP Summary (`models/wear_classifier_rf.joblib` on `data/raw/tyre_wear_unbiased/`)
+- **Efficiency Axiom Verification**: `sum(phi) + E[f(x)] = f(x)` across all 36 unbiased CAD renders with **max reconstruction error `4.44e-16`**.
+- **Top Global Attribution Drivers (Mean `|SHAP|`)**: `#1 shape_area_ratio (0.0640)`, `#2 shape_equiv_diameter (0.0422)`, `#3 hu_moment_1 (0.0410)`, `#4 texture_dissimilarity (0.0345)`, `#5 edge_horiz_density (0.0230)`.
+- **5-Group Attribution Shares**: Morphological Shape **38.32%**, Edge **21.70%**, GLCM Texture **19.99%**, Hu Moments **15.47%**, Engineered Wear-Related Descriptors (6) **4.51%**.
 
 > [!NOTE]
-> **Historical Provenance Notice**: The SHAP analysis in `reports/ai_ml/phase3/phase3_2/` was executed on the pre-audit Random Forest model trained on legacy `data/raw/tyre_wear/` (before Phase 1 decoupled brightness/noise shortcuts). The metrics below are preserved as historical XAI verification on that legacy model and should not be conflated with the Phase 1/2 `tyre_wear_unbiased/` benchmark.
+> **Historical Pre-Phase-1 Research Artifact (`reports/ai_ml/phase3/phase3_2/`)**: Earlier Phase 3.2 SHAP outputs (`texture_dissimilarity #1 0.0547`, max reconstruction error `3.16e-16`) were computed on the pre-audit biased model and are kept archived solely for Phase 3.2 regression test compatibility.
 
-The legacy SHAP explainability framework is implemented in [`research/shap_explainability.py`](file:///c:/Users/puru/Desktop/IP-Event/research/shap_explainability.py), generating 8 analytical figures:
-
+### Historical Archive Structure (`reports/ai_ml/phase3/phase3_2/`)
 ```
 reports/ai_ml/phase3/phase3_2/
-├── fig01_global_bar.png                  # Global mean |SHAP| feature attribution ranking (legacy model)
-├── fig02_class_specific_bar.png          # Class-wise attribution decomposition (Good / Moderate / Worn)
-├── fig03_beeswarm_good.png               # SHAP beeswarm attribution distribution for Good class
-├── fig04_beeswarm_moderate.png           # SHAP beeswarm attribution distribution for Moderate class
-├── fig05_beeswarm_worn.png               # SHAP beeswarm attribution distribution for Worn class
-├── fig06_wear_specific_dependence.png    # Dependence scatter plots for top 6 wear-specific features
-├── fig07_collinearity_attribution_audit.png # Spearman correlation heatmap vs. SHAP attribution sharing
-└── fig08_composite_wear_audit.png        # Four-panel composite executive report
+├── figures/                              # Legacy Phase 3.2 SHAP figures (kept for archival test parity)
+└── phase3_2_shap_explainability_report.md
 ```
-
-### Historical Explainability Findings (Legacy `tyre_wear` Model)
-1. **Efficiency Axiom Numerical Check**: TreeSHAP attributions satisfied the numerical additivity check on the legacy model ($\sum_{j=1}^{31} \phi_j(x) = f(x) - \mathbb{E}[f(X)]$, max absolute reconstruction error $< 3.2 \times 10^{-16}$ across the 36 legacy images).
-2. **Legacy Global Feature Rankings**:
-   - `#1 Global Discriminator`: `local_groove_continuity` (mean $|SHAP| = 0.0827 \pm 0.0135$, **16.5%** of legacy attribution mass).
-   - `#7 Feature (#1 Wear-Specific)`: `groove_wall_gradient` (mean $|SHAP| = 0.0388 \pm 0.0076$).
-   - The 6 wear-specific features accounted for **26.3%** of legacy global attribution mass ($0.1315 / 0.5003$).
-3. **Legacy Directional Attribution Correlation**:
-   - `local_groove_continuity`: $r = +0.893$ (Good), $r = -0.908$ (Worn).
-   - `groove_wall_gradient`: $r = +0.841$ (Good), $r = -0.857$ (Worn).
-4. **Collinearity Audit**: Confirmed that `texture_energy` and `texture_asm` were strongly collinear ($r = 0.98$) on the legacy dataset.
 
 ---
 
@@ -237,14 +224,14 @@ TreadVision enforces a clear distinction between the two datasets maintained in 
                                          |
             +----------------------------+----------------------------+
             |                                                         |
-  [Synthetic CAD Wear Datasets]                                [Public Tyre Defect Dataset]
-  (data/raw/tyre_wear_unbiased/ & legacy tyre_wear/)         (data/raw/public_defect_dataset/)
-  - Controlled parametric CAD models (4 patterns)            - Kaggle / Roboflow web imagery
-  - 36 images, 12 simulated physical tyres                   - 1,028 images (796 train, 232 test)
-  - Unbiased version decouples brightness/noise              - Ground Truth: Binary anomaly label
-  - Classes: Good, Moderate, Worn                            - Classes: "good" vs. "defective"
+  [Synthetic CAD Wear Datasets]                                [Public Tyre Datasets (Mendeley Data, Gitignored)]
+  (data/raw/tyre_wear_unbiased/ & legacy tyre_wear/)         (data/raw/tyre_wear_public/ — CC BY 4.0)
+  - Controlled parametric CAD models (4 patterns)            - TyreNet (1,698), Annotated Tyre (446),
+  - 36 images, 12 simulated physical tyres                     Defective/Good Tyres (1,856) = 3,999 valid imgs
+  - Unbiased version decouples brightness/noise              - Ground Truth: Binary defect / odometer intervals
+  - Classes: Good, Moderate, Worn                            - Classes: "good"/"defective" or km buckets
   - Note: 6 forensic reference patterns live separately      - Target: Structural damage (punctures,
-          in data/raw/forensic/reference_patterns/                   sidewall bulges, bead tears)
+          in data/raw/forensic/reference_patterns/                   sidewall bulges, bead tears) or mileage
   - Used for: Active 31-D RF classifier & Phase 2 CV/LOCPO   - Finding: Domain mismatch; cannot calibrate depth
 ```
 
@@ -330,13 +317,13 @@ Open `http://localhost:8501` in your browser. Use the sidebar to navigate betwee
 
 ---
 
-## 12. Automated Test Suite (141 Passing Tests Across 17 Modules)
+## 12. Automated Test Suite (147 Passing Tests Across 18 Modules)
 
 Run the full automated test suite:
 ```powershell
 pytest -v
 ```
-All 141 tests run against isolated temporary SQLite databases (`tmp_path`) without mutating `data/database/treadvision.db`, and verify production artifact integrity via SHA-256 checksums in [`models/artifact_manifest.json`](file:///c:/Users/puru/Desktop/IP-Event/models/artifact_manifest.json). See [`PHASE2_AUDIT.md`](file:///c:/Users/puru/Desktop/IP-Event/PHASE2_AUDIT.md), [`PHASE2_1_FINAL_VERIFICATION.md`](file:///c:/Users/puru/Desktop/IP-Event/PHASE2_1_FINAL_VERIFICATION.md), and [`PHASE3_STABILIZATION_REPORT.md`](file:///c:/Users/puru/Desktop/IP-Event/PHASE3_STABILIZATION_REPORT.md) for the complete audit and stabilization details.
+All 147 tests run against isolated temporary SQLite databases (`tmp_path`) without mutating `data/database/treadvision.db`, and verify production artifact integrity via SHA-256 checksums in [`models/artifact_manifest.json`](file:///c:/Users/puru/Desktop/IP-Event/models/artifact_manifest.json). Batch feature extraction in `data/features/*.csv` is verified at **4,035 / 4,035 (100.0%)** valid 31-D vectors (separate from wear classification accuracy). See [`PROJECT_AUDIT_REPORT.md`](file:///c:/Users/puru/Desktop/IP-Event/PROJECT_AUDIT_REPORT.md), [`ACCURACY_CONSISTENCY_AUDIT.md`](file:///c:/Users/puru/Desktop/IP-Event/ACCURACY_CONSISTENCY_AUDIT.md), and [`PHASE3_STABILIZATION_REPORT.md`](file:///c:/Users/puru/Desktop/IP-Event/PHASE3_STABILIZATION_REPORT.md).
 
 ---
 
@@ -366,10 +353,11 @@ IP-Event/
 │   │   ├── pipeline.py                 # End-to-end 10-stage DIP ImageProcessingPipeline
 │   │   └── forensic_matcher.py         # Multi-criteria similarity matching engine
 │   ├── ml/
-│   │   ├── dataset.py                  # StratifiedGroupKFold dataset builder
+│   │   ├── dataset.py                  # StratifiedGroupKFold dataset builder (tyre_wear_unbiased default)
+│   │   ├── metrics_registry.py         # Single Source of Truth (SSOT) metrics & vote-share registry
 │   │   ├── models.py                   # Model factory (Random Forest, SVM, KNN)
 │   │   ├── train.py                    # Training pipeline with anti-leakage guards
-│   │   └── inference.py                # WearInferenceEngine with dimension guard
+│   │   └── inference.py                # WearInferenceEngine with dimension & provenance guard
 │   ├── recommender/
 │   │   └── replacement_advisor.py      # Legal depth checks (1.6 mm) & safety rules
 │   └── ui/
@@ -382,12 +370,12 @@ IP-Event/
 │       └── home.py                     # Workstation overview dashboard
 ├── data/
 │   ├── database/
-│   │   └── treadvision.db              # SQLite relational database (11 tables, 1 view)
+│   │   └── treadvision.db              # SQLite relational database (12 tables, 1 view, 2 triggers)
 │   ├── raw/
 │   │   ├── forensic/                   # Crime-scene impressions & 6 reference patterns
 │   │   ├── tyre_wear/                  # Legacy biased 36 CAD images (4 patterns; preserved)
 │   │   ├── tyre_wear_unbiased/         # Phase 1 unbiased 36 CAD images (4 patterns)
-│   │   └── public_defect_dataset/      # Kaggle/Roboflow defect benchmark images
+│   │   └── tyre_wear_public/           # Public Mendeley Data CC BY 4.0 corpora (gitignored)
 ├── models/                             # Active RF 31-D + legacy SVM/KNN governance
 │   ├── wear_classifier_rf.joblib       # Active Random Forest (31-D, unbiased scaler)
 │   ├── wear_classifier_svm.joblib      # Legacy biased SVM (marked UNAVAILABLE at runtime)
@@ -403,14 +391,14 @@ IP-Event/
 ├── research/
 │   ├── shap_explainability.py          # Complete TreeSHAP explainability engine
 │   └── audit_phase3_2_consistency.py   # Mathematical attribution consistency audit
-├── final_submission/                   # Academic report, slides, and figures
-│   ├── TreadVision_Final_Report.docx   # 30-page academic report
-│   ├── TreadVision_Final_Report.pdf    # Compiled PDF report
-│   └── TreadVision_Final_Presentation.pptx # 14-slide academic presentation
+├── TreadVision_AI_Project_Report_Final.pdf # Final AI project report (also ai/TreadVision_AI_Report.pdf)
+├── TreadVision_DBMS_Project_Report_Final.pdf # Final DBMS project report (also dbms/TreadVision_DBMS_Report.pdf)
+├── AI_TreadVision_Presentation_Final.pptx # Final AI event presentation (12 slides)
 ├── scripts/
 │   ├── generate_demo_assets.py         # Calibrated synthetic asset generator
-│   └── run_phase3_2_shap.py            # SHAP research runner
-├── tests/                              # Pytest test suite (141 passing tests across 17 modules)
+│   └── generate_three_reports.py       # Academic report & PDF builder
+├── tests/                              # Pytest test suite (147 passing tests across 18 modules)
+│   ├── test_accuracy_consistency.py    # SSOT registry, vote-share, & extraction count checks
 │   ├── test_csv_importer.py
 │   ├── test_pipeline.py
 │   ├── test_database.py
@@ -435,14 +423,24 @@ IP-Event/
 
 ---
 
-## 14. Academic Attribution & Team
+## 14. Author, Copyright & Licensing
 
-Developed as a Major Academic Capstone Project at **JSS Science and Technology University (SJCE), Mysuru**, Department of Computer Science and Engineering.
+### Author Attribution
+**TreadVision** is an individually designed and developed software engineering and computer vision project by:
 
-### Project Team
-1. **Purushotham Mahesh (01JST24UCS112)** — Project Lead & Lead Developer
-2. **Gaurang Luthra (01JST24UCS039)** — Computer Vision & Image Processing Engineer
-3. **Aditya G (02JST24UCS005)** — Testing & Quality Assurance Engineer
-4. **Shaurya Kumar (02JST24UCS101)** — Database & Backend Developer
+- **Purushotham Mahesh** (`01JST24UCS112`) — Sole Author & Developer
 
-*Academic Project Guide*: **Prof. B. S. Shankara**, Assistant Professor, Department of Computer Science and Engineering.
+Developed in the context of academic engineering study at the **Department of Computer Science and Engineering, JSS Science and Technology University (SJCE), Mysuru**.
+
+### Copyright & License
+**Original Materials**:  
+Copyright © 2026 Purushotham Mahesh. All Rights Reserved.
+
+See [`LICENSE`](LICENSE) for terms governing the original source code, system design, synthetic generator scripts, models, documentation, and test suites authored by Purushotham Mahesh.
+
+### Third-Party Acknowledgements
+- **Open-Source Python Stack**: Built upon Streamlit (Apache-2.0), OpenCV (`opencv-python`, Apache-2.0), NumPy (BSD-3-Clause / bundled permissive licenses), Pandas (BSD-3-Clause), scikit-learn (BSD-3-Clause), scikit-image (BSD-3-Clause / BSD-2-Clause), SciPy (BSD-3-Clause), SQLAlchemy (MIT), Pillow (MIT-CMU), Joblib (BSD-3-Clause), Pytest (MIT), SHAP (MIT), and Matplotlib (Matplotlib License).
+- **Public Datasets**: Benchmark real-world images referenced in offline dataset evaluations originate from third-party creators under **CC BY 4.0** (*TyreNet* — Mahendrada & Parameswaran 2024; *Annotated Tyre Image Dataset* — Paul et al. 2025; *Digital Images of Defective and Good Condition Tyres* — Pathmanaban et al. 2023).
+- **Trademarks & Fonts**: Manufacturer/vehicle names appear solely for factual reference and remain trademarks of their respective owners. UI fonts (`IBM Plex Sans`, `IBM Plex Mono`, `Inter`) are loaded via Google Fonts under SIL OFL 1.1.
+
+Full package versions, copyright notices, dataset attributions, and redistribution rules are documented in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

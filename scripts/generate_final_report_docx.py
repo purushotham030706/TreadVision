@@ -283,30 +283,17 @@ def build_final_report():
     r_b.font.size = Pt(10)
     r_b.font.italic = True
 
-    # Student names in 2-column layout inside cover
-    t_std = c_cov.add_table(rows=2, cols=2)
+    # Author name layout inside cover
+    t_std = c_cov.add_table(rows=1, cols=1)
     t_std.alignment = WD_TABLE_ALIGNMENT.CENTER
-    students = [
-        ("Gaurang Luthra", "(01JST24UCS039)", "Purushotham Mahesh", "(01JST24UCS112)"),
-        ("Aditya G", "(02JST24UCS005)", "Shaurya Kumar", "(02JST24UCS101)")
-    ]
-    for row_idx, (n1, u1, n2, u2) in enumerate(students):
-        c1 = t_std.cell(row_idx, 0)
-        c2 = t_std.cell(row_idx, 1)
-        c1.width = Inches(2.9)
-        c2.width = Inches(2.9)
-        p1 = c1.paragraphs[0]
-        p2 = c2.paragraphs[0]
-        format_paragraph(p1, space_before=1, space_after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
-        format_paragraph(p2, space_before=1, space_after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
-        r1_n = p1.add_run(f"{n1}\n{u1}")
-        r1_n.font.name = "Times New Roman"
-        r1_n.font.size = Pt(10.5)
-        r1_n.font.bold = True
-        r2_n = p2.add_run(f"{n2}\n{u2}")
-        r2_n.font.name = "Times New Roman"
-        r2_n.font.size = Pt(10.5)
-        r2_n.font.bold = True
+    c1 = t_std.cell(0, 0)
+    c1.width = Inches(5.8)
+    p1 = c1.paragraphs[0]
+    format_paragraph(p1, space_before=1, space_after=1, align=WD_ALIGN_PARAGRAPH.CENTER)
+    r1_n = p1.add_run("Purushotham Mahesh\n(01JST24UCS112)")
+    r1_n.font.name = "Times New Roman"
+    r1_n.font.size = Pt(10.5)
+    r1_n.font.bold = True
 
     # Guide details
     p_guide = c_cov.add_paragraph()
@@ -371,8 +358,7 @@ def build_final_report():
     r_cb = p_body.add_run(
         "This is to certify that the work entitled “TreadVision: Intelligent Tyre Tread Analysis, "
         "Forensic Tread Matching and Vehicle Fitment Intelligence” is a bonafide work carried out by "
-        "Gaurang Luthra (01JST24UCS039), Purushotham Mahesh (01JST24UCS112), Aditya G (02JST24UCS005), "
-        "and Shaurya Kumar (02JST24UCS101) in partial fulfillment of the award of the degree of Bachelor of Engineering "
+        "Purushotham Mahesh (01JST24UCS112) in partial fulfillment of the award of the degree of Bachelor of Engineering "
         "in Computer Science and Engineering of SJCE, JSS Science and Technology University, Mysuru during the year 2026. "
         "It is certified that all corrections / suggestions indicated during Continuous Internal Evaluation (CIE) "
         "have been incorporated in the report. The mini project report has been approved as it satisfies the academic "
@@ -417,40 +403,31 @@ def build_final_report():
     add_heading_1(doc, "DECLARATION")
     add_body_p(
         doc,
-        "We, the undersigned students of Fifth Semester Bachelor of Engineering in Computer Science and Engineering, "
-        "S J College of Engineering, JSS Science and Technology University, Mysuru, hereby declare that the mini-project work "
+        "I, Purushotham Mahesh (01JST24UCS112), student of Fifth Semester Bachelor of Engineering in Computer Science and Engineering, "
+        "S J College of Engineering, JSS Science and Technology University, Mysuru, hereby declare that the project work "
         "entitled “TreadVision: Intelligent Tyre Tread Analysis, Forensic Tread Matching and Vehicle Fitment Intelligence” "
-        "has been independently carried out by us under the guidance of Dr. Trisiladevi C. Nagavi, Associate Professor, "
+        "has been independently carried out by me under the guidance of Dr. Trisiladevi C. Nagavi, Associate Professor, "
         "Department of Computer Science and Engineering, in partial fulfillment of the requirements for the course "
         "Image Processing and Computer Vision (24CS551).",
         space_before=6, space_after=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     add_body_p(
         doc,
-        "We further declare that the work reported herein is original and has not been submitted previously in part or in full "
+        "I further declare that the work reported herein is original and has not been submitted previously in part or in full "
         "for the award of any other degree, diploma, or certificate at this or any other university. All established libraries, "
         "algorithms, and academic literature referenced during the course of this work have been properly acknowledged and cited "
         "in accordance with academic integrity guidelines.",
         space_before=0, space_after=24, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
-    t_dec = doc.add_table(rows=2, cols=2)
+    t_dec = doc.add_table(rows=1, cols=1)
     t_dec.alignment = WD_TABLE_ALIGNMENT.CENTER
-    students_dec = [
-        ("Gaurang Luthra", "01JST24UCS039"),
-        ("Purushotham Mahesh", "01JST24UCS112"),
-        ("Aditya G", "02JST24UCS005"),
-        ("Shaurya Kumar", "02JST24UCS101")
-    ]
-    for idx, (name, usn) in enumerate(students_dec):
-        r_i = idx // 2
-        c_i = idx % 2
-        cell = t_dec.cell(r_i, c_i)
-        cell.width = Inches(3.1)
-        p = cell.paragraphs[0]
-        format_paragraph(p, space_before=16, space_after=4, align=WD_ALIGN_PARAGRAPH.LEFT)
-        p.add_run("Signature: ___________________________\n").font.size = Pt(10)
-        p.add_run(f"Name : {name}\nUSN  : {usn}").font.bold = True
+    cell = t_dec.cell(0, 0)
+    cell.width = Inches(6.2)
+    p = cell.paragraphs[0]
+    format_paragraph(p, space_before=16, space_after=4, align=WD_ALIGN_PARAGRAPH.RIGHT)
+    p.add_run("Signature: ___________________________\n").font.size = Pt(10)
+    p.add_run("Name : Purushotham Mahesh\nUSN  : 01JST24UCS112").font.bold = True
 
     p_loc = doc.add_paragraph()
     format_paragraph(p_loc, space_before=28, space_after=0, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -500,45 +477,45 @@ def build_final_report():
     add_heading_1(doc, "ACKNOWLEDGEMENT")
     add_body_p(
         doc,
-        "We express our profound gratitude to our project guide and course in-charge, Dr. Trisiladevi C. Nagavi, Associate Professor, "
+        "I express my profound gratitude to my project guide and course in-charge, Dr. Trisiladevi C. Nagavi, Associate Professor, "
         "Department of Computer Science and Engineering, S J College of Engineering, JSS Science and Technology University, Mysuru, "
         "for her invaluable guidance, rigorous technical feedback, and continuous encouragement throughout the conception, "
-        "implementation, and evaluation of this mini-project.",
+        "implementation, and evaluation of this project.",
         space_before=4, space_after=8, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     add_body_p(
         doc,
-        "We extend our sincere thanks to Dr. Srinath S., Professor and Head, Department of Computer Science and Engineering, for providing "
+        "I extend my sincere thanks to Dr. Srinath S., Professor and Head, Department of Computer Science and Engineering, for providing "
         "the requisite departmental computational infrastructure, testing facilities, and academic environment conducive to project research.",
         space_before=0, space_after=8, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
     add_body_p(
         doc,
-        "We are grateful to the Principal of S J College of Engineering and the leadership of JSS Science and Technology University "
+        "I am grateful to the Principal of S J College of Engineering and the leadership of JSS Science and Technology University "
         "for fostering an academic curriculum that integrates theoretical computer vision foundations with practical engineering applications. "
-        "Finally, we thank our families, fellow students, and peers for their continuous moral support and collaborative discussions.",
+        "Finally, I thank my family, faculty members, and laboratory staff for their continuous moral support.",
         space_before=0, space_after=16, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
-    # Signature line for team
+    # Signature line for author
     p_ack_team = doc.add_paragraph()
     format_paragraph(p_ack_team, space_before=12, space_after=0, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    p_ack_team.add_run("Gaurang Luthra\nPurushotham Mahesh\nAditya G\nShaurya Kumar").font.bold = True
+    p_ack_team.add_run("Purushotham Mahesh (01JST24UCS112)").font.bold = True
 
     doc.add_page_break()
 
     # =========================================================================
-    # 5. PROJECT TEAM DETAILS & PHOTOGRAPH
+    # 5. AUTHOR DETAILS & INDIVIDUAL CONTRIBUTION
     # =========================================================================
-    add_heading_1(doc, "PROJECT TEAM DETAILS")
+    add_heading_1(doc, "AUTHOR PROFILE & PROJECT METADATA")
 
-    # Team Overview Table
+    # Author Overview Table
     t_meta = doc.add_table(rows=5, cols=2)
     t_meta.alignment = WD_TABLE_ALIGNMENT.CENTER
     meta_info = [
         ("Course & Code", "Image Processing and Computer Vision (24CS551)"),
         ("Academic Semester & Year", "V Semester B.E. (CSE), Academic Year 2026"),
-        ("Project Group & Section", "Group 1, Section D"),
+        ("Author & Developer", "Purushotham Mahesh (01JST24UCS112)"),
         ("Project Guide", "Dr. Trisiladevi C. Nagavi, Associate Professor, Dept. of CS & E"),
         ("Institution", "S J College of Engineering, JSS STU, Mysuru – 570006")
     ]
@@ -550,50 +527,28 @@ def build_final_report():
         set_cell_margins(r.cells[1], top=30, bottom=30, left=60, right=60)
         style_table_row(r, is_even=(idx % 2 == 1), col_widths=[2.3, 3.9])
 
-    # Group Photograph Placeholder Box
-    add_heading_2(doc, "Group Photograph")
-    t_photo = doc.add_table(rows=1, cols=1)
-    t_photo.alignment = WD_TABLE_ALIGNMENT.CENTER
-    c_p = t_photo.cell(0, 0)
-    c_p.width = Inches(5.8)
-    set_cell_background(c_p, "F1F5F9")
-    set_cell_margins(c_p, top=80, bottom=80, left=150, right=150)
-    p_ph = c_p.paragraphs[0]
-    format_paragraph(p_ph, space_before=4, space_after=4, align=WD_ALIGN_PARAGRAPH.CENTER)
-    r_ph = p_ph.add_run("[ AFFIX TEAM GROUP PHOTOGRAPH HERE ]\n\nDimensions: 3.5 inches × 5.0 inches\n(Gaurang Luthra, Purushotham Mahesh, Aditya G, Shaurya Kumar)")
-    r_ph.font.name = "Times New Roman"
-    r_ph.font.size = Pt(11)
-    r_ph.font.bold = True
-    r_ph.font.color.rgb = RGBColor(100, 116, 139)
-
-    # Team Member Roles & Functional Allocation Table
-    add_heading_2(doc, "Team Member Roles and Functional Contribution Allocation")
+    # Individual Contribution Table
+    add_heading_2(doc, "Individual Authorship & Engineering Scope")
     add_body_p(
         doc,
-        "Individual student responsibilities and functional designations are delineated below. "
-        "Purushotham Mahesh served as Project Lead & Lead Developer, conceiving the system architecture and personally executing "
-        "the majority of the technical implementation, mathematical derivations, machine learning modeling, SHAP explainability "
-        "research, system integration, and final verification. Gaurang Luthra, Aditya G, and Shaurya Kumar contributed valuable supporting "
-        "engineering work in computer vision validation, testing/quality assurance, and database schema assistance respectively:",
+        "TreadVision was individually conceived, architected, implemented, tested, and documented by "
+        "Purushotham Mahesh (01JST24UCS112):",
         space_before=1, space_after=2, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
-    t_contrib = doc.add_table(rows=5, cols=4)
+    t_contrib = doc.add_table(rows=2, cols=4)
     t_contrib.alignment = WD_TABLE_ALIGNMENT.CENTER
     style_table_header(t_contrib.rows[0], col_widths=[1.4, 1.1, 1.7, 2.0])
     for c in t_contrib.rows[0].cells:
         set_cell_margins(c, top=15, bottom=15, left=25, right=25)
     hdr_cells = t_contrib.rows[0].cells
-    hdr_cells[0].paragraphs[0].text = "Student Name"
+    hdr_cells[0].paragraphs[0].text = "Author Name"
     hdr_cells[1].paragraphs[0].text = "USN"
     hdr_cells[2].paragraphs[0].text = "Designation / Role"
     hdr_cells[3].paragraphs[0].text = "Core Responsibilities & Deliverables"
 
     contrib_data = [
-        ("Purushotham Mahesh", "01JST24UCS112", "Project Lead & Lead Developer", "Led end-to-end architecture; developed 10-stage vision pipeline, 31-D feature engineering, Random Forest wear classifier, SHAP explainability, and full system integration."),
-        ("Gaurang Luthra", "01JST24UCS039", "Computer Vision & Image Processing Engineer", "Assisted with classical vision pipeline verification, edge detection parameter testing, bilateral/CLAHE filter review, and preprocessing documentation."),
-        ("Aditya G", "02JST24UCS005", "Testing & Quality Assurance Engineer", "Assisted with unit and integration test suite execution (97 tests), controlled optical perturbation robustness logging, and model evaluation verification."),
-        ("Shaurya Kumar", "02JST24UCS101", "Database & Backend Developer", "Assisted with SQLite relational database setup, vehicle fitment reference schema population, and forensic pattern retrieval query verification.")
+        ("Purushotham Mahesh", "01JST24UCS112", "Sole Author & Lead Developer", "End-to-end architecture; 10-stage vision pipeline, 31-D feature engineering, Random Forest wear classifier, SHAP explainability, SQLite relational schema, forensic matcher, UI, and tests.")
     ]
     for idx, (nm, us, md, cd) in enumerate(contrib_data):
         row = t_contrib.rows[idx + 1]
@@ -618,7 +573,7 @@ def build_final_report():
         ("Declaration", "iii"),
         ("Abstract", "iv"),
         ("Acknowledgement", "v"),
-        ("Project Team Details & Photograph", "vi"),
+        ("Author Profile & Individual Contribution", "vi"),
         ("CHAPTER 1 – INTRODUCTION", "1"),
         ("   1.1 Introduction to the Problem Domain", "1"),
         ("   1.2 Aim and Statement of the Problem", "1"),
@@ -782,10 +737,9 @@ def build_final_report():
     
     add_body_p(
         doc,
-        "TreadVision is engineered entirely using open-source, reproducible scientific computing tools within Python 3.14. "
-        "In strict accordance with the departmental project criteria, the implementation maintains an exact 50:50 balance between "
-        "established third-party libraries and team-designed proprietary algorithms. This chapter documents each technology, its "
-        "architectural role in the platform, and the justification for its selection.",
+        "TreadVision is engineered using open-source scientific computing libraries in Python 3.14, "
+        "combining established third-party library primitives with original author-designed algorithms, "
+        "mathematical formulations, and integration code:",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
@@ -849,14 +803,11 @@ def build_final_report():
         align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
-    add_heading_2(doc, "2.7 Departmental Marking Guideline: Established Tools (up to 50%) vs. Team Implementation (50%)")
+    add_heading_2(doc, "2.7 Architectural Breakdown: Established Tools vs. Author-Designed Implementation")
     add_body_p(
         doc,
-        "The departmental evaluation framework allocates marks across two primary technical criteria: up to 50% of the evaluation marks "
-        "are awarded for the proficient application of established digital image processing and computer vision libraries, while the "
-        "remaining 50% evaluates the team's original source code, mathematical formulations, and engineering implementation. "
-        "Table 2.1 delineates how each functional subsystem addresses these evaluation dimensions, explicitly distinguishing third-party "
-        "library primitives from team-designed algorithms and integration code:",
+        "The architectural framework distinguishes established third-party digital image processing, machine learning, "
+        "and persistence libraries from original source code, mathematical formulations, and integration engineering authored by Purushotham Mahesh:",
         space_before=2, space_after=8, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )
 
@@ -864,8 +815,8 @@ def build_final_report():
     t_tech.alignment = WD_TABLE_ALIGNMENT.CENTER
     style_table_header(t_tech.rows[0], col_widths=[1.5, 2.3, 2.4])
     t_tech.rows[0].cells[0].paragraphs[0].text = "Functional Subsystem"
-    t_tech.rows[0].cells[1].paragraphs[0].text = "Established Tools (Criteria <= 50%)"
-    t_tech.rows[0].cells[2].paragraphs[0].text = "Team-Designed Code (Criteria 50%)"
+    t_tech.rows[0].cells[1].paragraphs[0].text = "Established Tools & Libraries"
+    t_tech.rows[0].cells[2].paragraphs[0].text = "Author-Designed Original Code"
 
     tech_split = [
         ("Image Processing Pipeline", "OpenCV bilateralFilter, cvtColor, morphologyEx", "Adaptive Canny threshold algorithm, pipeline stage orchestration, contact-patch masking"),
@@ -1460,7 +1411,7 @@ def build_final_report():
     add_heading_2(doc, "5.1 Summary of Completed Work")
     add_body_p(
         doc,
-        "This project successfully developed and evaluated TreadVision, an open-source, non-contact computer vision platform for tyre tread "
+        "This project successfully developed and evaluated TreadVision, a non-contact computer vision platform for tyre tread "
         "analysis, forensic impression matching, and vehicle fitment intelligence. The technical achievements include:",
         space_after=4, align=WD_ALIGN_PARAGRAPH.JUSTIFY
     )

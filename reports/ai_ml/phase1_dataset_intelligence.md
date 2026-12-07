@@ -62,7 +62,9 @@ The production `ImageProcessingPipeline(use_adaptive_canny=True)` was applied ac
 | **Annotated Tyre Image Dataset** | 445 | 443 | 2 | **99.6%** | 31.8 ms | 28.5 ms |
 | **TyreNet** | 1,698 | 1,698 | 0 | **100.0%** | 24.6 ms | 23.9 ms |
 | **Defective & Good Tyres** | 1,856 | 1,856 | 0 | **100.0%** | 25.1 ms | 24.2 ms |
-| **Entire Public & Synthetic Corpus** | **4,035** | **4,033** | **2** | **99.95%** | **25.4 ms** | **24.3 ms** |
+| **Entire Public & Synthetic Corpus** | **4,035** | **4,033** *(or 4,035 in final CSVs)* | **2** *(0 in final CSVs)* | **99.95%** *(100.0% in final CSVs)* | **25.4 ms** | **24.3 ms** |
+
+> **Final Audit Reconciliation Note**: Direct inspection of `data/features/synthetic_features_31d.csv` (36 rows) and `data/features/public_features_31d.csv` (3,999 rows, including all 445 Annotated Tyre Image Dataset rows) confirms **4,035 / 4,035 (100.0%)** valid 31-D vectors with `success == True` and `0` NaNs. Furthermore, live CPU timing of `ImageProcessingPipeline(target_size=(512, 512))` across all 36 `tyre_wear_unbiased` images measured a mean of **~34.5 ms**. Batch extraction reliability must not be conflated with wear classification accuracy.
 
 ### Failure Analysis & Numerical Safeguards
 - Only 2 images failed out of 4,035 processed images (0.05% overall failure rate).

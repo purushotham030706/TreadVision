@@ -440,20 +440,20 @@ def seed_baseline_wear_dataset(session: Session) -> int:
     df = pd.read_csv(csv_path)
     count = 0
 
-    # Pattern mapping by tyre ID prefix
+    # Pattern mapping aligned with generate_demo_assets.py ((i - 1) % 4) and results/pattern_accounting.json
     pattern_map = {
         "tyre_g01": "Michelin Primacy 4",
-        "tyre_g02": "Michelin Primacy 4",
-        "tyre_g03": "Michelin Primacy 4",
-        "tyre_g04": "Continental PremiumContact 6",
-        "tyre_m01": "Continental PremiumContact 6",
+        "tyre_m01": "Michelin Primacy 4",
+        "tyre_w01": "Michelin Primacy 4",
+        "tyre_g02": "Continental PremiumContact 6",
         "tyre_m02": "Continental PremiumContact 6",
+        "tyre_w02": "Continental PremiumContact 6",
+        "tyre_g03": "Bridgestone Turanza T005",
         "tyre_m03": "Bridgestone Turanza T005",
-        "tyre_m04": "Bridgestone Turanza T005",
-        "tyre_w01": "Bridgestone Turanza T005",
-        "tyre_w02": "Goodyear EfficientGrip",
-        "tyre_w03": "Goodyear EfficientGrip",
-        "tyre_w04": "Goodyear EfficientGrip",
+        "tyre_w03": "Bridgestone Turanza T005",
+        "tyre_g04": "Goodyear EfficientGrip 2",
+        "tyre_m04": "Goodyear EfficientGrip 2",
+        "tyre_w04": "Goodyear EfficientGrip 2",
     }
 
     for _, row in df.iterrows():

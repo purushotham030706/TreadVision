@@ -492,4 +492,4 @@ Section 7 was audited and reconciled directly against `reports/ai_ml/phase3/phas
 - **Audit Non-Modification**: The backup has **not** been restored into the active database, and the active database has **not** been modified during this audit.
 
 ---
-*Report authored, audited, and certified by TreadVision AI/ML Research Team for Phase 3.2.*
+*Report authored, audited, and certified by Purushotham Mahesh for Phase 3.2.*

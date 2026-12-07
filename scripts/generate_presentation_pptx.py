@@ -155,18 +155,15 @@ def build_presentation():
     p_sub.font.color.rgb = ACCENT_TEAL
     p_sub.space_before = Pt(6)
 
-    # Cards for Meta & Authors
-    c_team = add_card(s1, Inches(0.8), Inches(4.7), Inches(6.8), Inches(2.2), title="PROJECT TEAM (GROUP 1 - SECTION D)")
+    # Cards for Meta & Author
+    c_team = add_card(s1, Inches(0.8), Inches(4.7), Inches(6.8), Inches(2.2), title="SOLE AUTHOR & DEVELOPER")
     tb_t = s1.shapes.add_textbox(Inches(1.0), Inches(5.2), Inches(6.4), Inches(1.6))
     tf_t = tb_t.text_frame
     tf_t.word_wrap = True
     tf_t.margin_left = tf_t.margin_top = tf_t.margin_right = tf_t.margin_bottom = 0
 
     authors = [
-        ("Purushotham Mahesh", "01JST24UCS112", "Project Lead & Lead Developer"),
-        ("Gaurang Luthra", "01JST24UCS039", "Computer Vision & Image Processing Engineer"),
-        ("Aditya G", "02JST24UCS005", "Testing & Quality Assurance Engineer"),
-        ("Shaurya Kumar", "02JST24UCS101", "Database & Backend Developer")
+        ("Purushotham Mahesh", "01JST24UCS112", "Sole Author & Lead Developer"),
     ]
     for idx, (nm, usn, role) in enumerate(authors):
         p = tf_t.add_paragraph() if idx > 0 else tf_t.paragraphs[0]
@@ -587,8 +584,8 @@ def build_presentation():
     add_bullet_point(tf_s13_l, "scikit-image: ", "graycomatrix & graycoprops for Gray-Level Co-occurrence Matrix texture extraction.", font_size=11, space_after=12)
     add_bullet_point(tf_s13_l, "Infrastructure: ", "Streamlit web UI, SQLAlchemy ORM, SQLite DB, SHAP TreeExplainer, pytest testing harness.", font_size=11, space_after=8)
 
-    # Middle Card: 50% Team-Designed Algorithms
-    add_card(s13, Inches(4.84), Inches(1.5), Inches(3.64), Inches(5.3), title="TEAM-DESIGNED CODE (50% CRITERIA)")
+    # Middle Card: Author-Designed Original Algorithms
+    add_card(s13, Inches(4.84), Inches(1.5), Inches(3.64), Inches(5.3), title="AUTHOR-DESIGNED CODE (ORIGINAL)")
     tb_s13_m = s13.shapes.add_textbox(Inches(5.04), Inches(2.1), Inches(3.24), Inches(4.5))
     tf_s13_m = tb_s13_m.text_frame
     tf_s13_m.word_wrap = True
@@ -664,7 +661,7 @@ def build_presentation():
     p_demo.space_before = Pt(8)
 
     p_demo_sub = tf_s14_r.add_paragraph()
-    p_demo_sub.text = "Thank you! We welcome questions and feedback from the evaluation committee."
+    p_demo_sub.text = "Thank you! Questions and feedback from the evaluation committee are welcome."
     p_demo_sub.font.size = Pt(12)
     p_demo_sub.font.color.rgb = TEXT_LIGHT
     p_demo_sub.space_before = Pt(4)
