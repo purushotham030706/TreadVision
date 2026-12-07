@@ -435,10 +435,4 @@ IP-Event/
 
 Developed as a Major Academic Capstone Project at **JSS Science and Technology University (SJCE), Mysuru**, Department of Computer Science and Engineering.
 
-### Project Team
-1. **Purushotham Mahesh (01JST24UCS112)** — Project Lead & Lead Developer
-2. **Gaurang Luthra (01JST24UCS039)** — Computer Vision & Image Processing Engineer
-3. **Aditya G (02JST24UCS005)** — Testing & Quality Assurance Engineer
-4. **Shaurya Kumar (02JST24UCS101)** — Database & Backend Developer
-
-*Academic Project Guide*: **Prof. B. S. Shankara**, Assistant Professor, Department of Computer Science and Engineering.
+*Academic Project Guide*: **Dr. Trisiladevi Nagavi C**, Associate Professor, Department of Computer Science and Engineering.
